@@ -44,7 +44,7 @@ const avColor = id => { let h = 0; for (const c of String(id || '')) h = (h * 31
 // avatar: own photo → chosen character → first letter
 const avatar = (id, name, cls = '') => {
   const m = S.members?.[id] || {}, ch = m.prefs?.av;
-  if (m.avatar && /^data:image\//.test(m.avatar)) return `<div class="avatar ${cls}" style="background:var(--line)"><img src="${m.avatar}" alt=""></div>`;
+  if (m.avatar && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.avatar)) return `<div class="avatar ${cls}" style="background:var(--line)"><img src="${esc(m.avatar)}" alt=""></div>`;
   if (ch && ch.e) return `<div class="avatar emo ${cls}" style="--av:${esc(ch.c || avColor(id))}">${esc(ch.e)}</div>`;
   return `<div class="avatar ${cls}" style="--av:${avColor(id)}">${esc((name || m.name || '?').slice(0, 1))}</div>`;
 };
@@ -662,7 +662,7 @@ ${E2E ? `<button class="mrow" data-act="e2esheet"><span class="fi">${ico('lock',
 <a class="mrow" href="privacy.html" data-act="privacy"><span class="fi">${ico('lock')}</span><span class="mt"><b>מדיניות פרטיות</b></span><span class="chev">‹</span></a>
 ${row('me', 'התנתקות', '', 'logout')}
 <div class="pad">${acctTools()}</div></div>
-<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.10<br>נבנה באהבה בישראל</p>`;
+<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.11<br>נבנה באהבה בישראל</p>`;
 };
 
 V.profile = () => {
