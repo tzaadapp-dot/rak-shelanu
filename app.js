@@ -408,8 +408,11 @@ async function sendReply(id, t) {
   S.reOpen = id;
   return upd(id, { re, rc: re.length, rby: S.me, ...(n.by !== S.me ? { seen: true } : {}) });
 }
-V.notes = () => { const N = of('note'); return `<h2>פתקים</h2><div class="card"><form data-form="note"><label for="notetxt">פתק ל${esc(pName())}</label><textarea id="notetxt" maxlength="1000" placeholder="משהו ש${M('אתה אוהב', 'את אוהבת')}, תודה קטנה, סתם בוקר טוב…" required></textarea><button>להדביק פתק</button></form></div>
-<div class="list">${N.length ? N.map(n => `<div class="note ${n.by === S.me ? 'mine' : ''}">${esc(n.text)}<div class="meta"><span>${n.by === S.me ? 'ממני' : 'מ' + esc(nameOf(n.by))} · ${fmtT(n.at)}${n.by === S.me && n.seen ? ' · נקרא' : ''}</span><span class="row" style="gap:6px"><button class="mini bkm ${n.book ? 'on' : ''}" data-act="bookmark" data-id="${esc(n.id)}" aria-pressed="${!!n.book}" aria-label="${n.book ? 'להוציא מהספר' : 'להכניס לספר'}">📖${n.book ? ' בספר' : ''}</button>${n.by === S.me ? delBtn(n.id) : ''}</span></div>${noteReplies(n)}${replyBox(n)}</div>`).join('') : '<p class="sub center">עוד אין פתקים. תהיו הראשונים.</p>'}</div>`; };
+const noteCard = n => `<div class="note ${n.by === S.me ? 'mine' : ''}">${esc(n.text)}<div class="meta"><span>${n.by === S.me ? 'ממני' : 'מ' + esc(nameOf(n.by))} · ${fmtT(n.at)}${n.by === S.me && n.seen ? ' · נקרא' : ''}</span><span class="row" style="gap:6px"><button class="mini bkm ${n.book ? 'on' : ''}" data-act="bookmark" data-id="${esc(n.id)}" aria-pressed="${!!n.book}" aria-label="${n.book ? 'להוציא מהספר' : 'להכניס לספר'}">📖${n.book ? ' בספר' : ''}</button>${n.by === S.me ? delBtn(n.id) : ''}</span></div>${noteReplies(n)}${replyBox(n)}</div>`;
+// notes from the last week stay on top; older ones fold into an archive (nothing is deleted)
+const noteFresh = n => { const wk = Date.now() - 7 * 864e5, last = Math.max(n.at, ...(n.re || []).map(r => r.at || 0)); return last > wk || (n.by !== S.me && !n.seen) || S.reOpen === n.id; };
+V.notes = () => { const N = of('note'), recent = N.filter(noteFresh), older = N.filter(n => !noteFresh(n)); return `<h2>פתקים</h2><div class="card"><form data-form="note"><label for="notetxt">פתק ל${esc(pName())}</label><textarea id="notetxt" maxlength="1000" placeholder="משהו ש${M('אתה אוהב', 'את אוהבת')}, תודה קטנה, סתם בוקר טוב…" required></textarea><button>להדביק פתק</button></form></div>
+<div class="list">${N.length ? recent.map(noteCard).join('') || '<p class="sub center">אין פתקים מהשבוע האחרון.</p>' : '<p class="sub center">עוד אין פתקים. תהיו הראשונים.</p>'}</div>${older.length ? `<details class="card oldn" id="d-oldnotes"><summary><b>📦 פתקים קודמים</b><span class="sub">${older.length} · נשמרים כאן, לא נמחקים</span></summary><div class="list" style="margin-top:12px">${older.map(noteCard).join('')}</div></details>` : ''}`; };
 // ===== date planning =====
 const BUDGET = ['חינם', 'עד 150 ₪', '150–300 ₪', '300 ₪ ומעלה'];
 const plans = () => of('plan').filter(p => p.status !== 'cancelled');
@@ -672,7 +675,7 @@ ${E2E ? `<button class="mrow" data-act="e2esheet"><span class="fi">${ico('lock',
 <a class="mrow" href="privacy.html" data-act="privacy"><span class="fi">${ico('lock')}</span><span class="mt"><b>מדיניות פרטיות</b></span><span class="chev">‹</span></a>
 ${row('me', 'התנתקות', '', 'logout')}
 <div class="pad">${acctTools()}</div></div>
-<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.12<br>נבנה באהבה בישראל</p>`;
+<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.13<br>נבנה באהבה בישראל</p>`;
 };
 
 V.profile = () => {
