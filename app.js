@@ -398,8 +398,18 @@ ${last ? `<button class="plain" data-act="tab" data-t="notes"><div class="sub" s
 ${upcomingPlans()[0] ? (p => `<button class="card plan" data-act="openplan" data-id="${esc(p.id)}"><span class="pdate"><b>${+p.date.split('-')[2]}</b>${new Date(p.date + 'T12:00:00').toLocaleDateString('he-IL', { month: 'short' })}</span><span class="pinfo"><span class="sub">הדייט הבא</span><b>${planTitle(p)}</b><span class="sub">${whenTxt(planDays(p))}${p.time ? ' · ' + p.time : ''}</span></span><span class="chev">‹</span></button>`)(upcomingPlans()[0]) : ''}
 ${up ? `<button class="card ev" data-act="tab" data-t="together"><div><span class="sub">הדבר הבא</span><div>${esc(up.title)}</div></div><b>${up.k === 0 ? 'היום!' : up.k === 1 ? 'מחר' : 'עוד ' + up.k + ' ימים'}</b></button>` : ''}`;
 };
+// ===== replies on notes: a short thread under each note =====
+const QUICK_RE = ['❤️', '🥹', '😂', '🥰', '🙏'];
+const noteReplies = n => (n.re || []).length ? `<div class="reps">${n.re.map(r => `<div class="rep ${r.by === S.me ? 'mine' : ''}"><span>${esc(r.t)}</span><small>${r.by === S.me ? 'אני' : esc(nameOf(r.by))} · ${fmtT(r.at)}</small></div>`).join('')}</div>` : '';
+const replyBox = n => (n.re || []).length >= 30 ? '' : `<details class="rbox" id="d-re-${esc(n.id)}"${S.reOpen === n.id ? ' open' : ''}><summary>💬 ${(n.re || []).length ? 'להמשיך לענות' : 'לענות'}</summary><div class="row qre">${QUICK_RE.map(e => `<button type="button" class="mini" data-act="quickre" data-id="${esc(n.id)}" data-v="${e}">${e}</button>`).join('')}</div><form data-form="reply" data-id="${esc(n.id)}" class="row" style="margin-top:6px"><input id="re-${esc(n.id)}" maxlength="300" placeholder="${n.by === S.me ? 'להוסיף עוד משהו…' : 'התשובה שלי…'}" style="flex:1 1 160px" autocomplete="off"><button>שליחה</button></form></details>`;
+async function sendReply(id, t) {
+  const n = of('note').find(x => x.id === id); if (!n || !t) return;
+  const re = [...(n.re || []), { by: S.me, t: t.slice(0, 300), at: Date.now() }].slice(-30);
+  S.reOpen = id;
+  return upd(id, { re, rc: re.length, rby: S.me, ...(n.by !== S.me ? { seen: true } : {}) });
+}
 V.notes = () => { const N = of('note'); return `<h2>פתקים</h2><div class="card"><form data-form="note"><label for="notetxt">פתק ל${esc(pName())}</label><textarea id="notetxt" maxlength="1000" placeholder="משהו ש${M('אתה אוהב', 'את אוהבת')}, תודה קטנה, סתם בוקר טוב…" required></textarea><button>להדביק פתק</button></form></div>
-<div class="list">${N.length ? N.map(n => `<div class="note ${n.by === S.me ? 'mine' : ''}">${esc(n.text)}<div class="meta"><span>${n.by === S.me ? 'ממני' : 'מ' + esc(nameOf(n.by))} · ${fmtT(n.at)}${n.by === S.me && n.seen ? ' · נקרא' : ''}</span><span class="row" style="gap:6px"><button class="mini bkm ${n.book ? 'on' : ''}" data-act="bookmark" data-id="${esc(n.id)}" aria-pressed="${!!n.book}" aria-label="${n.book ? 'להוציא מהספר' : 'להכניס לספר'}">📖${n.book ? ' בספר' : ''}</button>${n.by === S.me ? delBtn(n.id) : ''}</span></div></div>`).join('') : '<p class="sub center">עוד אין פתקים. תהיו הראשונים.</p>'}</div>`; };
+<div class="list">${N.length ? N.map(n => `<div class="note ${n.by === S.me ? 'mine' : ''}">${esc(n.text)}<div class="meta"><span>${n.by === S.me ? 'ממני' : 'מ' + esc(nameOf(n.by))} · ${fmtT(n.at)}${n.by === S.me && n.seen ? ' · נקרא' : ''}</span><span class="row" style="gap:6px"><button class="mini bkm ${n.book ? 'on' : ''}" data-act="bookmark" data-id="${esc(n.id)}" aria-pressed="${!!n.book}" aria-label="${n.book ? 'להוציא מהספר' : 'להכניס לספר'}">📖${n.book ? ' בספר' : ''}</button>${n.by === S.me ? delBtn(n.id) : ''}</span></div>${noteReplies(n)}${replyBox(n)}</div>`).join('') : '<p class="sub center">עוד אין פתקים. תהיו הראשונים.</p>'}</div>`; };
 // ===== date planning =====
 const BUDGET = ['חינם', 'עד 150 ₪', '150–300 ₪', '300 ₪ ומעלה'];
 const plans = () => of('plan').filter(p => p.status !== 'cancelled');
@@ -662,7 +672,7 @@ ${E2E ? `<button class="mrow" data-act="e2esheet"><span class="fi">${ico('lock',
 <a class="mrow" href="privacy.html" data-act="privacy"><span class="fi">${ico('lock')}</span><span class="mt"><b>מדיניות פרטיות</b></span><span class="chev">‹</span></a>
 ${row('me', 'התנתקות', '', 'logout')}
 <div class="pad">${acctTools()}</div></div>
-<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.11<br>נבנה באהבה בישראל</p>`;
+<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.12<br>נבנה באהבה בישראל</p>`;
 };
 
 V.profile = () => {
@@ -1284,7 +1294,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 // Every word is sealed on the phone with a key that only the couple's approved devices hold.
 // The server keeps dates, times, flags and ids (for reminders), never the text itself.
 const E2E = !DEMO;
-const KEEP = new Set(['date', 'time', 'day', 'status', 'planner', 'type', 'week', 'ideaId', 'sideBy', 'by', 'openOn', 'to', 'planId']);
+const KEEP = new Set(['date', 'time', 'day', 'status', 'planner', 'type', 'week', 'ideaId', 'sideBy', 'by', 'openOn', 'to', 'planId', 'rc', 'rby']);
 const te = new TextEncoder(), td = new TextDecoder();
 const toB = u => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 const fromB = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -1619,6 +1629,7 @@ document.addEventListener('click', async e => {
   if (a === 'memphrm') { (S.memPh || []).splice(+b.dataset.i, 1); render(); return; }
   if (a === 'booktheme') { await setBook({ theme: b.dataset.k }); render(); return; }
   if (a === 'bookpdf') { if (!S.pdfBusy) bookPDF().catch(e => { console.error(e); S.pdfBusy = null; render(); toast('משהו השתבש בהכנת הקובץ'); }); return; }
+  if (a === 'quickre') { await sendReply(id, b.dataset.v); return; }
   if (a === 'pastmem') { S.sub = 'mem'; S.bookEdit = null; S.memDraft = { ...(S.memDraft || {}), date: S.couple?.start_date || today() }; go('together'); toast('בוחרים את התאריך שבו זה קרה 📅'); return; }
   if (a === 'otd') { if (isPremium()) go('book'); else { S.sub = 'mem'; go('together'); } return; }
   if (a === 'goto') { S.err = S.info = ''; if (b.dataset.m) S.authMode = b.dataset.m; if (b.dataset.s === 'intro') ls.set('rak-intro', '1'); if (b.dataset.s === 'notify') S.pref.other = (document.getElementById('fother')?.value || '').trim(); S.stage = b.dataset.s; render(); scrollTo(0, 0); return; }
@@ -1821,6 +1832,7 @@ document.addEventListener('submit', async e => {
       S.memBusy = false; if (ok) { clear('memtxt', 'memplace'); S.memPh = []; S.memDraft = null; toast('נשמר בזיכרונות 📖'); } else await dropPhotos(refs);
       render(); return;
     }
+    if (k === 'reply') { const id = f.dataset.id, t = val('re-' + id); if (!t) return; clear('re-' + id); await sendReply(id, t); return; }
     if (k === 'memadd') { const id = f.dataset.id, t = val('ma-' + id), m = of('memory').find(x => x.id === id); if (!t || !m) return; upd(id, { adds: { ...(m.adds || {}), [S.me]: t } }, 'נוסף לזיכרון 💕'); return; }
     if (k === 'story') { const a = ORIGIN.map((_, i) => val('og' + i)), it = storyOf(S.me); if (it ? await upd(it.id, { a }) : await add('story', { a })) { S.bookEdit = null; toast('נשמר בספר 💞'); render(); } return; }
     if (k === 'yearstory') { const n = +f.dataset.n, a = YEAR_Q.map((_, i) => val('yq' + i)), it = yearStory(S.me, n); if (it ? await upd(it.id, { a }) : await add('story', { y: n, a })) { S.bookEdit = 'years'; toast('נשמר בספר 💞'); render(); } return; }
