@@ -184,10 +184,11 @@ ${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}${!GOOGLE_ON ? '' : GBTN}
 ${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}${S.info ? `<p class="info">${esc(S.info)}</p>` : ''}
 <div class="onbbtns"><button class="wide">כניסה</button><button type="button" class="wide ghost" data-act="authmode">אין לי חשבון עדיין</button></div></form></div>`;
   return `<div class="onb">${dots(1)}<h1>נעים להכיר</h1><p class="lead">${NATIVE ? 'רק שם, אימייל וסיסמה.' : 'הכי מהיר: עם חשבון Google.'} את בן/בת הזוג מצרפים בסוף.</p>
-${!GOOGLE_ON ? '' : GBTN.replace('<div class="or">', '<p class="hint" style="margin-top:-6px">כניסה עם Google היא גם אישור של <a href="privacy.html" data-act="privacy" style="color:var(--acc)">מדיניות הפרטיות</a>.</p><div class="or">')}
+${!GOOGLE_ON ? '' : GBTN.replace('<div class="or">', '<p class="hint" style="margin-top:-6px">Google מעבירה לנו רק את השם והאימייל. כניסה עם Google היא גם אישור של <a href="privacy.html" data-act="privacy" style="color:var(--acc)">מדיניות הפרטיות</a>.</p><div class="or">')}
 <form data-form="auth"><label for="nm">איך קוראים לך?</label><input id="nm" maxlength="30" required autocomplete="given-name"><p class="hint">זה השם שבן/בת הזוג יראו.</p>
 <label for="em">אימייל</label><input id="em" type="email" name="email" autocomplete="username email" inputmode="email" required dir="ltr">
 <label for="pw">סיסמה</label><input id="pw" name="password" type="password" autocomplete="new-password" minlength="6" required dir="ltr"><p class="hint">לפחות 6 תווים.</p>
+${pnote('אוספים שם, אימייל וסיסמה כדי לפתוח לך חשבון, ושבן/בת הזוג יראו את השם.', 'כל השדות חובה.')}
 <label class="check" style="margin-top:8px"><input id="agree" type="checkbox" required> <span>קראתי את מדיניות הפרטיות, והיא מקובלת עליי</span></label>
 <a class="linkbtn" href="privacy.html" data-act="privacy" style="justify-self:start;display:inline-flex;align-items:center;text-decoration:none;font-weight:600">לקריאת המדיניות</a>
 ${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}${S.info ? `<p class="info">${esc(S.info)}</p>` : ''}
@@ -201,12 +202,14 @@ function focusView() {
 <h3 style="margin-top:8px">על מה תרצו לעבוד ביחד?</h3><p class="hint" style="margin-top:-8px">בחרו עד 3. תמיד אפשר לשנות אחר כך.</p>
 <div class="chips">${FOCUS.map(x => `<button type="button" class="chip" data-act="focus" data-v="${esc(x)}" aria-pressed="${f.includes(x)}">${esc(x)}</button>`).join('')}</div>
 <label for="fother">משהו אחר? (לא חובה)</label><input id="fother" maxlength="80" placeholder="למשל: להיפגש יותר למרות המרחק" value="${esc(S.pref.other || '')}">
+${pnote('לשון הפנייה ותחומי העניין משמשים רק כדי שהאפליקציה תדבר אליכם נכון ותציע רעיונות שמתאימים לכם.', 'לשון הפנייה חובה, השאר לא.')}
 ${S.pref.g ? '' : '<p class="hint">כדי להמשיך, בחרו איך לפנות אליכם.</p>'}<div class="onbbtns"><button class="wide" data-act="goto" data-s="notify" ${S.pref.g ? '' : 'disabled'}>המשך</button></div></div>`;
 }
 function notifyView() {
   const n = S.pref.notify, iosWeb = isIOS && !standalone && !DEMO;
   return `<div class="onb">${dots(3)}<h1>כמעט סיימנו</h1><p class="lead">עוד החלטה קטנה אחת.</p>
 <h3 style="margin-top:6px">התראות</h3><p class="hint" style="margin-top:-8px">נודיע לך כשמגיע פתק, בקשת חיבוק או נקודה לשיחה. בלי ספאם.</p>
+${pnote('אם תפעילו, נשמרת כתובת טכנית של המכשיר, וההתראה עוברת דרך Google או Apple בלי תוכן הפתקים.', 'לא חובה.', 'הכתובת נשמרת אצל Supabase באירופה.')}
 <div class="chips"><button type="button" class="chip" data-act="notify" data-v="yes" aria-pressed="${n === 'yes'}">🔔 כן, תודיעו לי</button><button type="button" class="chip" data-act="notify" data-v="no" aria-pressed="${n === 'no'}">בלי התראות</button></div>
 ${NATIVE && n === 'yes' ? `<div class="howbox"><b>כמעט</b><p>בגרסה הזאת של האפליקציה ההתראות עוד לא פעילות. הן יגיעו בעדכון הבא, ונשמור את הבחירה שלך.</p></div>` : ''}
 ${iosWeb && n === 'yes' ? `<div class="howbox"><b>באייפון צריך עוד צעד אחד</b><p>בספארי לוחצים על כפתור השיתוף ← "הוספה למסך הבית", ופותחים את האפליקציה מהאייקון. ההתראות נדלקות משם, ב"אני".</p></div>` : ''}
@@ -222,9 +225,11 @@ ${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}<div class="onbbtns">${backBtn
 <details class="card" id="d-acct"><summary>חשבון</summary><button class="mini" data-act="logout">התנתקות</button>${acctTools()}</details></div>`;
   if (mode === 'create') return `<div class="onb">${dots(4)}<h1>פותחים מקום</h1><p class="lead">בסוף תקבלו קוד לשלוח לבן/בת הזוג.</p><form data-form="create">${nameField('cname')}
 <label for="cstart">מתי התחלתם? (לא חובה)</label><input id="cstart" type="date"><p class="hint">ככה נספור כמה ימים אתם ביחד.</p>
+${pnote('השם יוצג לבן/בת הזוג, והתאריך משמש לספירת הימים ולספר הזיכרונות.', needName ? 'השם חובה, התאריך לא.' : 'התאריך לא חובה.')}
 ${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}<div class="onbbtns"><button class="wide">יצירה וקבלת קוד</button><button type="button" class="wide ghost" data-act="pairmode" data-m="">חזרה</button></div></form></div>`;
   return `<div class="onb">${dots(4)}<h1>מצטרפים</h1><p class="lead">את הקוד מקבלים מבן/בת הזוג.</p><form data-form="join">
 <label for="jcode">הקוד</label><input id="jcode" maxlength="6" required dir="ltr" autocapitalize="characters" class="codein">${nameField('jname')}
+${pnote('הקוד מחבר אותך לבן/בת הזוג.', 'הקוד חובה.')}
 ${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}<div class="onbbtns"><button class="wide">הצטרפות</button><button type="button" class="wide ghost" data-act="pairmode" data-m="">חזרה</button></div></form></div>`;
 }
 function waitView() {
@@ -377,6 +382,9 @@ function moodSheet() {
 <label for="moodtxt">מה קורה עכשיו? <span class="sub">(לא חובה)</span></label><input id="moodtxt" maxlength="80" placeholder="במשמרת עד 10, מתגעגע…">
 <button class="wide" data-act="moodsave" ${cur ? '' : 'disabled'}>לעדכן</button></div>`;
 }
+// bump when the privacy policy changes in a meaningful way: everyone sees a note once
+const POLICY_VER = '2026-12-01';
+const policyCard = () => (S.members[S.me]?.prefs || {}).pv === POLICY_VER ? '' : `<div class="card pchg"><b>עדכנו את מדיניות הפרטיות</b><p class="sub" style="margin:4px 0 10px">הוספנו פרטים על התמונות, על מה שמוצפן ועל מחיקת החשבון.</p><div class="row"><button class="mini" data-act="privacy">לקריאה</button><button class="mini" data-act="policyok">הבנתי</button></div></div>`;
 V.home = () => {
   const start = S.couple.start_date, days = start ? dnum(today()) - dnum(start) : null;
   const hug = openHug();
@@ -386,7 +394,7 @@ V.home = () => {
   const me = S.members[S.me]?.name || '', u = unseen(), gt = games().filter(myTurn).length;
   return `<header class="hhead">${avatar(S.me, me, 'sm')}<div class="hh"><span class="sub">${greet()}${days != null ? ' · יום ' + days.toLocaleString('he-IL') : ''}</span><b>${esc(me)}</b></div>
 <div class="pills"><button class="hp ${u ? 'on' : ''}" data-act="tab" data-t="notes" aria-label="פתקים חדשים">${ico('notes', 20)}<b>${u}</b></button><button class="hp ${gt ? 'on' : ''}" data-act="tab" data-t="games" aria-label="משחקים שמחכים לך">${ico('games', 20)}<b>${gt}</b></button></div></header>
-<section class="hero">${days != null ? heart(days.toLocaleString('he-IL'), days === 1 ? 'יום ביחד' : 'ימים ביחד') : heart('♥', 'הוסיפו תאריך ב"אני"')}</section>
+${policyCard()}<section class="hero">${days != null ? heart(days.toLocaleString('he-IL'), days === 1 ? 'יום ביחד' : 'ימים ביחד') : heart('♥', 'הוסיפו תאריך ב"אני"')}</section>
 ${moodCard()}
 ${(o => o ? (y => `<button class="card otd" data-act="otd">${(o.photos || [])[0] ? `<div class="ph">${phImg(o.photos[0])}</div>` : '<span class="gi">📖</span>'}<span class="mt"><b>היום ${y === 1 ? 'לפני שנה' : `לפני ${y} שנים`}</b><span class="sub">${esc((o.text || '').slice(0, 80))}</span></span><span class="chev">‹</span></button>`)(+today().slice(0, 4) - +o.date.slice(0, 4)) : '')(onThisDay())}
 ${!pid() ? (() => { const msg = encodeURIComponent('פתחתי לנו מקום ב"רק שלנו" ❤️\nנכנסים, נרשמים, ומכניסים את הקוד: ' + S.couple.code); return `<div class="card" style="border-color:var(--sun);display:grid;gap:10px"><b>עוד לא התחברתם</b><span class="sub">שלחו לבן/בת הזוג את הקוד <b dir="ltr" style="color:var(--acc)">${esc(S.couple.code)}</b>. ברגע שיצטרפו, הכול יתחבר לבד.</span><a class="wide wa" style="min-height:46px;font-size:16px" href="https://wa.me/?text=${msg}" target="_blank" rel="noopener">שליחה בוואטסאפ</a></div>`; })() : ''}
@@ -579,6 +587,7 @@ ${m.by !== S.me && !(m.adds || {})[S.me] ? `<details id="d-ma-${esc(m.id)}"><sum
     return `<h2>ביחד</h2>${seg}<button class="card lock bookbtn" data-act="tab" data-t="book"><span class="gi">📖</span><span class="mt"><b>ספר הזיכרונות שלנו</b><span class="sub">${MEMALL.length} זיכרונות · ${isPremium() ? 'לדפדף, לעצב ולהדפיס' : 'פרימיום 💎'}</span></span><span class="chev">‹</span></button>
 <div class="card"><form data-form="mem"><label for="memtxt">רגע שאני רוצה לשמור</label><textarea id="memtxt" maxlength="1000" placeholder="הפעם שנתקענו בגשם וצחקנו…">${esc(S.memDraft?.text || '')}</textarea>
 <div class="memphs">${ps.map((p, i) => `<div class="mph"><img src="${esc(p.u)}" alt=""><button type="button" class="mphx" data-act="memphrm" data-i="${i}" aria-label="הסרת התמונה">✕</button></div>`).join('')}${ps.length < MAXPH() ? `<button type="button" class="mphadd" data-act="memphoto">📷<span>${ps.length ? 'עוד תמונה' : 'תמונה'}</span></button>` : ''}</div>
+${pnote('הזיכרון והתמונות מוצפנים בטלפון לפני שהם נשמרים, ורק שניכם רואים אותם.', 'תמונה ומקום לא חובה.')}
 <div class="row"><input id="memdate" type="date" value="${esc(S.memDraft?.date || today())}" required style="flex:1 1 140px"><input id="memplace" maxlength="40" placeholder="איפה? (לא חובה)" value="${esc(S.memDraft?.place || '')}" style="flex:1 1 140px"></div><button ${S.memBusy ? 'disabled' : ''}>${S.memBusy ? 'שומר…' : 'לשמור'}</button></form></div>
 ${memHidden ? lockCard('עוד ' + memHidden + ' זיכרונות ישנים', 'כל ההיסטוריה פתוחה בפרימיום') : ''}<div class="list">${MEM.length ? MEM.map(memCard).join('') : '<p class="sub center">הזיכרון הראשון מחכה לכם.</p>'}</div>`;
   }
@@ -675,7 +684,7 @@ ${E2E ? `<button class="mrow" data-act="e2esheet"><span class="fi">${ico('lock',
 <a class="mrow" href="privacy.html" data-act="privacy"><span class="fi">${ico('lock')}</span><span class="mt"><b>מדיניות פרטיות</b></span><span class="chev">‹</span></a>
 ${row('me', 'התנתקות', '', 'logout')}
 <div class="pad">${acctTools()}</div></div>
-<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.13<br>נבנה באהבה בישראל</p>`;
+<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.14<br>נבנה באהבה בישראל</p>`;
 };
 
 V.profile = () => {
@@ -797,6 +806,15 @@ async function photoURL(ref) {
 }
 const phImg = ref => { const u = ref?.startsWith('data:') ? ref : PH.get(ref); return `<img data-ph="${esc(ref)}" ${typeof u === 'string' ? `src="${esc(u)}"` : ''} alt="">`; };
 function hydratePhotos() { document.querySelectorAll('img[data-ph]:not([src])').forEach(async im => { const u = await photoURL(im.dataset.ph); if (u) im.src = u; else im.parentElement?.classList.add('miss'); }); }
+// before an account is deleted: take my words out of what the partner wrote (my replies, my lines on their memories, my date reviews, my side of a talk)
+async function scrubMine() {
+  const me = S.me, jobs = [];
+  for (const n of of('note')) if (n.by !== me && (n.re || []).some(r => r.by === me)) { const re = n.re.filter(r => r.by !== me); jobs.push(upd(n.id, { re, rc: re.length, rby: re.length ? re[re.length - 1].by : null })); }
+  for (const m of of('memory')) if (m.by !== me && (m.adds || {})[me]) { const adds = { ...m.adds }; delete adds[me]; jobs.push(upd(m.id, { adds })); }
+  for (const p of of('plan')) if (p.by !== me && (p.review || {})[me]) { const review = { ...p.review }; delete review[me]; jobs.push(upd(p.id, { review })); }
+  for (const i of of('issue')) if (i.by !== me && i.sideBy === me) jobs.push(upd(i.id, { side: null, sideBy: null }));
+  await Promise.all(jobs);
+}
 async function dropPhotos(refs) { const real = (refs || []).filter(r => r && !r.startsWith('data:') && !r.startsWith('🔒')); if (E2E && real.length) await sb.storage.from('photos').remove(real); }
 
 // new-memory photo picker (kept outside the screen so re-renders don't lose it)
@@ -937,6 +955,8 @@ function bookPages() {
   return pages;
 }
 function memLayout(m, i) { const n = (m.photos || []).length, short = (m.text || '').length < 150; return !n ? 'quote' : n === 1 && short && i % 2 === 0 ? 'hero' : n === 1 ? 'split' : 'collage'; }
+// next to every form: why we ask, whether it is required, where it is kept, and who we are
+const pnote = (why, must, where = 'נשמר אצל Supabase באירופה ולא עובר לאף אחד אחר.') => `<p class="pnote">${why} ${must} ${where} <a href="privacy.html" data-act="privacy">מי אנחנו ואיך פונים אלינו</a></p>`;
 const coupleNames = () => [realName(S.me), pid() ? realName(pid()) : ''].filter(Boolean).join(' ו');
 const dd = (sym, seed, n) => `<div class="bdd" aria-hidden="true">${doodles(seed, n).map(([x, y, z, r]) => `<i style="left:${(x * 100).toFixed(1)}%;top:${(y * 100).toFixed(1)}%;font-size:${(z * 100).toFixed(1)}cqw;transform:translate(-50%,-50%) rotate(${r.toFixed(0)}deg)">${sym}</i>`).join('')}</div>`;
 function pageHTML(p, th) { const h = pageInner(p, th); return p.pno > 1 && p.lay !== 'hero' ? h.replace(/<\/section>$/, `<span class="pno">${p.pno}</span></section>`) : h; }
@@ -1430,7 +1450,7 @@ function keyView() {
   const other = pid() ? esc(pName()) : '', mine = K.rows.some(r => r.user_id === S.me && r.wrapped);
   const how = mine && other ? `צריך לאשר מהאפליקציה של ${other}, או ממכשיר אחר שלך שכבר מחובר.` : mine ? 'צריך לאשר ממכשיר אחר שלך שכבר מחובר.' : other ? `${other} ${P('צריך', 'צריכה')} לפתוח את האפליקציה ולאשר.` : 'צריך לאשר ממכשיר שכבר מחובר.';
   return `<div class="lockwrap keyw" role="dialog" aria-label="אישור מכשיר"><div class="bigico">🔐</div><h2>${K.state === 'error' ? 'אין חיבור כרגע' : 'מחכים לאישור'}</h2>
-${K.state === 'error' ? `<p class="hint center">בדקו אינטרנט ונסו שוב.</p><button data-act="keyretry">לנסות שוב</button>` : `<p class="center" style="margin:0;max-width:330px">כל מה שכתבתם מוצפן, ורק מכשירים שאושרו יכולים לקרוא אותו. כדי לפתוח כאן, ${how}</p>
+${K.state === 'error' ? `<p class="hint center">בדקו אינטרנט ונסו שוב.</p><button data-act="keyretry">לנסות שוב</button>` : `<p class="center" style="margin:0;max-width:330px">התוכן שכתבתם מוצפן, ורק מכשירים שאושרו יכולים לקרוא אותו. כדי לפתוח כאן, ${how}</p>
 <div class="card center" style="padding:14px 18px;margin:4px 0"><span class="sub">ודאו שאותם סמלים מופיעים שם</span><div class="fp">${esc(K.fp || '')}</div></div>
 ${S.keyMode === 'code' ? `<form data-form="rcode" class="keyform"><input id="rcode" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" maxlength="30"><button>פתיחה</button>${S.keyMsg ? `<p class="err">${esc(S.keyMsg)}</p>` : ''}</form>` : `<button class="ghost" data-act="keymode" data-v="code">יש לנו קוד שחזור</button>`}
 ${S.keyMode === 'reset' ? `<div class="card" style="max-width:340px"><b>אין אף מכשיר מאושר?</b><p class="hint" style="margin:6px 0 10px">אפשר להתחיל הצפנה חדשה. מה שנכתב עד עכשיו יישאר נעול לתמיד, ושני הצדדים יצטרכו לאשר מכשירים מחדש.</p><button class="danger" data-act="keyreset">להתחיל הצפנה חדשה</button> <button class="mini" data-act="keymode" data-v="">ביטול</button></div>` : `<button class="mini" data-act="keymode" data-v="reset">אין לנו אף מכשיר מאושר</button>`}`}
@@ -1449,7 +1469,7 @@ function e2eSheet() {
   if (S.sheet !== 'e2e') return '';
   const devs = K.rows.filter(r => r.wrapped);
   return `<div class="sheetbg" data-act="closesheet"></div><div class="sheet" role="dialog" aria-label="הצפנה"><i class="grab"></i><b style="font-size:20px">🔐 מוצפן מקצה לקצה</b>
-<p class="hint" style="margin:0">הפתקים, התשובות, הזיכרונות והתמונות מוצפנים בטלפון לפני שהם יוצאים. גם מי שמנהל את השרת לא יכול לקרוא אותם. מה שכן נשמר גלוי: שמות, תאריכים ושעות (בשביל התזכורות).</p>
+<p class="hint" style="margin:0">הפתקים, התשובות, הזיכרונות והתמונות מוצפנים בטלפון לפני שהם יוצאים. גם מי שמנהל את השרת לא יכול לקרוא אותם. מה שכן נשמר גלוי: שמות וכינויים, תאריכים ושעות (בשביל התזכורות), והגדרות כמו לשון הפנייה ותחומי העניין.</p>
 <b>מכשירים שאושרו</b>${devs.map(r => `<div class="mrow" style="padding:6px 0"><span class="mt"><b>${esc(realName(r.user_id))} · ${esc(r.label || '')}${r.id === K.dev?.id ? ' (זה)' : ''}</b><span class="sub">${esc(r.fp || '')}</span></span>${r.id !== K.dev?.id ? (S.arm === 'dev' + r.id ? `<button class="mini" data-act="devrm" data-id="${esc(r.id)}">בטוח?</button>` : `<button class="mini" data-act="arm" data-id="dev${esc(r.id)}">הסרה</button>`) : ''}</div>`).join('')}
 <b>קוד שחזור</b>${S.newCode ? `<div class="card center"><div class="rcode" dir="ltr">${esc(S.newCode)}</div><p class="hint" style="margin:8px 0 0">כתבו אותו על דף או שמרו במקום פרטי. בלעדיו ובלי אף מכשיר מאושר, אין דרך לשחזר את התוכן. הקוד לא יוצג שוב.</p></div><button class="ghost" data-act="copyrc">העתקה</button>` : `<p class="hint" style="margin:0">אם תאבדו את כל הטלפונים, הקוד הזה מחזיר את הכל. ${S.hasBackup ? 'כבר יש לכם קוד. יצירת קוד חדש מבטלת את הישן.' : 'עוד לא יצרתם קוד.'}</p><button class="ghost" data-act="mkrc">${S.hasBackup ? 'ליצור קוד חדש' : 'ליצור קוד שחזור'}</button>`}
 <button class="wide" data-act="closesheet">סגירה</button></div>`;
@@ -1533,12 +1553,12 @@ async function markSeen() { for (const n of of('note').filter(n => n.by !== S.me
 const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
 // Android app: notifications through Firebase (the web version uses web push)
 const PN = () => NATIVE && window.Capacitor?.Plugins?.PushNotifications;
-let pnReady = false;
+let pnReady = false, myEndpoint = null; // this device's notification address, so signing out can remove it
 async function registerNative() {
   const P = PN(); if (!P) return;
   if (!pnReady) {
     pnReady = true;
-    P.addListener('registration', t => { if (t?.value && S.me) sb.from('push_subs').upsert({ endpoint: 'fcm:' + t.value, sub: { fcm: t.value }, user_id: S.me }).then(() => { }); });
+    P.addListener('registration', t => { if (t?.value) myEndpoint = 'fcm:' + t.value; if (t?.value && S.me) sb.from('push_subs').upsert({ endpoint: 'fcm:' + t.value, sub: { fcm: t.value }, user_id: S.me }).then(() => { }); });
     P.addListener('registrationError', e => console.error('push reg', e));
     P.addListener('pushNotificationReceived', n => { if (n?.title) toast(n.title); });
     P.addListener('pushNotificationActionPerformed', a => { const tab = a?.notification?.data?.tab; if (tab && S.stage === 'app' && VIEWS.includes(tab)) go(tab); });
@@ -1556,7 +1576,7 @@ async function checkPush() {
   try {
     const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, r) => setTimeout(r, 4000))]);
     const sub = await reg.pushManager.getSubscription();
-    if (sub && Notification.permission === 'granted') { S.push = 'on'; await sb.from('push_subs').upsert({ endpoint: sub.endpoint, sub: sub.toJSON(), user_id: S.me }); }
+    if (sub && Notification.permission === 'granted') { S.push = 'on'; myEndpoint = sub.endpoint; await sb.from('push_subs').upsert({ endpoint: sub.endpoint, sub: sub.toJSON(), user_id: S.me }); }
     else S.push = 'off';
   } catch (_) { S.push = 'off'; }
 }
@@ -1571,6 +1591,7 @@ async function enablePush() {
     if (perm !== 'granted') { S.push = perm === 'denied' ? 'denied' : 'off'; render(); return; }
     const reg = await navigator.serviceWorker.ready;
     const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID_PUBLIC) });
+    myEndpoint = sub.endpoint;
     const ok = await run(sb.from('push_subs').upsert({ endpoint: sub.endpoint, sub: sub.toJSON(), user_id: S.me }), 'ההתראות הופעלו');
     if (ok) { S.push = 'on'; render(); }
   } catch (e) { console.error(e); toast('לא הצלחתי להפעיל התראות'); }
@@ -1578,7 +1599,11 @@ async function enablePush() {
 
 // ---- events ----
 function go(tab) { if (tab === 'together') { S.planView = null; S.planEdit = null; S.pf = null; } if (tab === 'games') { S.play = null; S.gview = null; } S.tab = tab; S.edit = null; history.replaceState(null, '', '#' + tab); render(); scrollTo(0, 0); if (tab === 'notes') markSeen(); }
-async function signOutLocal() { if (channel) { sb.removeChannel(channel); channel = null; } await sb.auth.signOut(); S.items = []; S.members = {}; S.couple = null; S.memSig = null; try { localStorage.removeItem('rak-solo'); } catch (_) { } S.pairMode = null; S.pref = {}; S.myName = ''; S.authMode = 'in'; S.stage = 'auth'; K.ck = null; K.rows = []; K.state = E2E ? 'loading' : 'ready'; ls.del('rak-face'); render(); }
+async function signOutLocal() { if (channel) { sb.removeChannel(channel); channel = null; }
+  // this phone stops getting the account's notifications, and its lock is not left for the next person
+  if (myEndpoint && S.me) try { await sb.from('push_subs').delete().eq('endpoint', myEndpoint).eq('user_id', S.me); } catch (_) { }
+  myEndpoint = null; ls.del('rak-pin'); ls.del('rak-bio'); S.locked = false;
+  await sb.auth.signOut(); S.items = []; S.members = {}; S.couple = null; S.memSig = null; try { localStorage.removeItem('rak-solo'); } catch (_) { } S.pairMode = null; S.pref = {}; S.myName = ''; S.authMode = 'in'; S.stage = 'auth'; K.ck = null; K.rows = []; K.state = E2E ? 'loading' : 'ready'; ls.del('rak-face'); render(); }
 // one file input that lives outside the screen, so it survives re-renders while the gallery is open
 const photoIn = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', hidden: true });
 document.body.append(photoIn);
@@ -1662,6 +1687,8 @@ document.addEventListener('click', async e => {
     S.arm = null; b.disabled = true;
     // the last one out takes the couple's photos along (otherwise they stay for the partner's memories)
     if (S.couple && !pid()) try { await dropPhotos(of('memory').flatMap(m => m.photos || [])); } catch (_) { }
+    else try { await dropPhotos(of('memory').filter(m => m.by === S.me).flatMap(m => m.photos || [])); } catch (_) { } // my own photos go with my account
+    try { await scrubMine(); } catch (_) { }
     const { error } = await sb.rpc('delete_my_account');
     if (error) { toast('המחיקה לא הצליחה, נסו שוב'); render(); return; }
     await signOutLocal(); toast('החשבון נמחק'); return;
@@ -1696,6 +1723,7 @@ document.addEventListener('click', async e => {
   if (a === 'pinforgot') { try { localStorage.removeItem('rak-pin'); localStorage.removeItem('rak-bio'); } catch (_) { } S.locked = false; S.pinBuf = ''; S.pinMsg = ''; await signOutLocal(); toast('הנעילה בוטלה. נכנסים שוב עם האימייל והסיסמה'); return; }
   if (a === 'biounlock') { bioUnlock(); return; }
   if (a === 'privacy') { e.preventDefault(); openPrivacy(); return; }
+  if (a === 'policyok') { const prefs = { ...(S.members[S.me]?.prefs || {}), pv: POLICY_VER }; if (await run(sb.from('members').update({ prefs }).eq('user_id', S.me))) { S.members[S.me].prefs = prefs; render(); } return; }
   if (a === 'privclose') { S.priv = false; render(); return; }
   if (a === 'lockmode') {
     const v = b.dataset.v, cur = lockMode(); if (v === cur) return;
@@ -1790,7 +1818,7 @@ document.addEventListener('submit', async e => {
       const { data, error } = k === 'create' ? await sb.rpc('create_couple', { p_name: name, p_start: val('cstart') || null }) : await sb.rpc('join_couple', { p_code: val('jcode'), p_name: name });
       const bad = error ? error.message : (k === 'join' && data !== 'ok' ? String(data) : null);
       if (bad) { S.err = PAIR_ERR[bad] || 'משהו השתבש, נסו שוב'; render(); return; }
-      const prefs = { g: S.pref.g || null, focus: S.pref.focus || [], other: S.pref.other || '', notify: S.pref.notify || 'no', preview: false, remind: true };
+      const prefs = { g: S.pref.g || null, focus: S.pref.focus || [], other: S.pref.other || '', notify: S.pref.notify || 'no', preview: false, remind: true, pv: POLICY_VER };
       await sb.from('members').update({ prefs }).eq('user_id', S.me);
       return loadAll();
     }
