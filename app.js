@@ -7,6 +7,7 @@ const VAPID_PUBLIC = 'BBnDkoWsN6_RQAzCaeWgB1H8YnHCtO2kc1YZK3A0l2g0LyrJkb2uG01Fv0
 
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 //@@END_CLIENT
+const FROM_RESET = /type=recovery/.test(location.hash + location.search); // opened from a "forgot password" email
 
 const DEMO = !!window.__DEMO;
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -177,12 +178,19 @@ const GBTN = `<button type="button" class="wide gbtn" data-act="google"><svg wid
 <div class="or"><span>או עם אימייל</span></div>`;
 function authView() {
   const up = S.authMode === 'up';
+  if (S.authMode === 'forgot') return `<div class="onb"><h1>שכחתי סיסמה</h1><p class="lead">נשלח קישור לאימייל שלך, ושם בוחרים סיסמה חדשה.</p>
+${S.info ? `<p class="info">${esc(S.info)}</p>` : ''}${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}
+<form data-form="forgot"><label for="fem">האימייל של החשבון</label><input id="fem" type="email" autocomplete="username email" inputmode="email" required dir="ltr">
+${pnote('האימייל משמש רק כדי לשלוח אליו את קישור האיפוס.', 'חובה.', 'המייל נשלח דרך Supabase.')}
+<div class="onbbtns"><button class="wide">שליחת קישור</button><button type="button" class="wide ghost" data-act="goto" data-s="auth" data-m="in">חזרה לכניסה</button></div></form>
+<p class="hint">נכנסתם עם Google? אין צורך בסיסמה, פשוט לוחצים שוב על "המשך עם Google".</p></div>`;
   if (!up) return `<div class="onb"><h1>ברוכים השבים</h1><p class="lead">נכנסים עם ${NATIVE ? '' : 'Google או עם '}האימייל והסיסמה שלכם.</p>
 ${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}${!GOOGLE_ON ? '' : GBTN}
 <form data-form="auth"><label for="em">אימייל</label><input id="em" type="email" name="email" autocomplete="username email" inputmode="email" required dir="ltr">
 <label for="pw">סיסמה</label><input id="pw" name="password" type="password" autocomplete="current-password" minlength="6" required dir="ltr">
 ${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}${S.info ? `<p class="info">${esc(S.info)}</p>` : ''}
-<div class="onbbtns"><button class="wide">כניסה</button><button type="button" class="wide ghost" data-act="authmode">אין לי חשבון עדיין</button></div></form></div>`;
+<div class="onbbtns"><button class="wide">כניסה</button><button type="button" class="wide ghost" data-act="authmode">אין לי חשבון עדיין</button></div>
+<button type="button" class="back" data-act="goto" data-s="auth" data-m="forgot" style="justify-self:center">שכחתי סיסמה</button></form></div>`;
   return `<div class="onb">${dots(1)}<h1>נעים להכיר</h1><p class="lead">${NATIVE ? 'רק שם, אימייל וסיסמה.' : 'הכי מהיר: עם חשבון Google.'} את בן/בת הזוג מצרפים בסוף.</p>
 ${!GOOGLE_ON ? '' : GBTN.replace('<div class="or">', '<p class="hint" style="margin-top:-6px">Google מעבירה לנו רק את השם והאימייל. כניסה עם Google היא גם אישור של <a href="privacy.html" data-act="privacy" style="color:var(--acc)">מדיניות הפרטיות</a>.</p><div class="or">')}
 <form data-form="auth"><label for="nm">איך קוראים לך?</label><input id="nm" maxlength="30" required autocomplete="given-name"><p class="hint">זה השם שבן/בת הזוג יראו.</p>
@@ -684,7 +692,7 @@ ${E2E ? `<button class="mrow" data-act="e2esheet"><span class="fi">${ico('lock',
 <a class="mrow" href="privacy.html" data-act="privacy"><span class="fi">${ico('lock')}</span><span class="mt"><b>מדיניות פרטיות</b></span><span class="chev">‹</span></a>
 ${row('me', 'התנתקות', '', 'logout')}
 <div class="pad">${acctTools()}</div></div>
-<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.14<br>נבנה באהבה בישראל</p>`;
+<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.15<br>נבנה באהבה בישראל</p>`;
 };
 
 V.profile = () => {
@@ -1475,6 +1483,10 @@ function e2eSheet() {
 <button class="wide" data-act="closesheet">סגירה</button></div>`;
 }
 
+// ---- choosing a new password after the reset link ----
+const recoverView = () => `<div class="lockwrap" style="justify-content:center;padding:20px"><div class="card" style="max-width:360px;width:100%"><form data-form="newpw"><h2 style="margin:0 0 6px">בחירת סיסמה חדשה</h2><p class="sub" style="margin:0 0 10px">מכאן נכנסים עם הסיסמה החדשה. ההצפנה לא משתנה, וכל מה שכתבתם נשאר.</p>
+<label for="npw">סיסמה חדשה</label><input id="npw" type="password" autocomplete="new-password" minlength="6" required dir="ltr"><p class="hint">לפחות 6 תווים.</p>
+${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}<button class="wide" style="margin-top:8px">שמירה</button></form></div></div>`;
 // ---- render, keeping whatever the person is typing ----
 let lastOv = null;
 function render() {
@@ -1486,7 +1498,7 @@ function render() {
   v.innerHTML = S.stage === 'focus' ? focusView() : S.stage === 'notify' ? notifyView() : S.stage === 'welcome' ? welcomeView() : S.stage === 'splash' ? splashView() : S.stage === 'intro' ? introView() : S.stage === 'auth' ? authView() : S.stage === 'pair' ? pairView() : S.stage === 'wait' ? waitView() : V[S.tab]();
   if (inApp) $('#nav').innerHTML = navHTML();
   let ov = document.getElementById('overlay'); if (!ov) { ov = document.createElement('div'); ov.id = 'overlay'; document.body.append(ov); }
-  const ovHTML = lockActive() ? lockView() : S.priv ? privView() : S.hello && face() ? helloView(face()) : keyWait() ? keyView() : ['app', 'wait'].includes(S.stage) ? (devRequests().length ? devReqView() : inApp ? sheetView() + e2eSheet() + moodSheet() + cropView() : '') : '';
+  const ovHTML = S.recover ? recoverView() : lockActive() ? lockView() : S.priv ? privView() : S.hello && face() ? helloView(face()) : keyWait() ? keyView() : ['app', 'wait'].includes(S.stage) ? (devRequests().length ? devReqView() : inApp ? sheetView() + e2eSheet() + moodSheet() + cropView() : '') : '';
   if (lastOv !== ovHTML) { ov.innerHTML = ovHTML; lastOv = ovHTML; } // an unchanged overlay keeps its animations
   if (S.crop && !lockActive()) drawCrop();
   if (lockActive() && !S.pinMode) { if (!S.bioTried && NATIVE && bioSaved()?.type === 'native') { S.bioTried = true; setTimeout(bioUnlock, 350); } } else S.bioTried = false;
@@ -1804,6 +1816,22 @@ document.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, k = f.dataset.form, val = id => (document.getElementById(id)?.value || '').trim(), clear = (...ids) => ids.forEach(i => { const x = document.getElementById(i); if (x) { x.value = ''; delete x.dataset.touched; } });
   const btn = f.querySelector('button:not([type=button])'); if (btn) btn.disabled = true;
   try {
+    if (k === 'forgot') {
+      S.err = S.info = ''; const email = val('fem'); if (!email) return;
+      const to = NATIVE || DEMO ? 'https://tzaadapp-dot.github.io/rak-shelanu/' : location.origin + location.pathname;
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: to });
+      // the same answer whether or not the email has an account, so nobody can check who is registered
+      if (error && (error.status === 429 || /rate limit|security purposes/i.test(error.message))) S.err = 'נשלחו יותר מדי מיילים בזמן קצר. נסו שוב בעוד שעה.';
+      else if (error && /not authorized|not_authorized/i.test((error.code || '') + error.message)) S.err = 'שליחת המיילים עוד לא מוכנה לכולם. בינתיים: אם נכנסתם עם Google, לוחצים שוב על "המשך עם Google". אחרת, כתבו לנו ונעזור.';
+      else S.info = 'אם יש חשבון עם האימייל הזה, שלחנו אליו קישור. פותחים אותו (בדקו גם בספאם), בוחרים סיסמה חדשה, וחוזרים להיכנס.';
+      render(); return;
+    }
+    if (k === 'newpw') {
+      S.err = ''; const password = document.getElementById('npw').value;
+      const { error } = await sb.auth.updateUser({ password });
+      if (error) { S.err = /different/i.test(error.message) ? 'זו הסיסמה הקודמת. בחרו סיסמה אחרת' : /at least|characters/i.test(error.message) ? 'הסיסמה קצרה מדי' : 'הקישור כבר לא בתוקף. בקשו קישור חדש'; render(); return; }
+      S.recover = false; history.replaceState(null, '', location.pathname); render(); toast('הסיסמה עודכנה 🔑'); return loadAll();
+    }
     if (k === 'auth') {
       S.err = S.info = ''; const email = val('em'), password = document.getElementById('pw').value;
       if (S.authMode === 'up') S.myName = val('nm');
@@ -1879,7 +1907,8 @@ addEventListener('hashchange', () => { const t = location.hash.slice(1); if (S.s
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.me && S.stage === 'app' && !picking) { if (channel) { sb.removeChannel(channel); channel = null; } loadAll(); } });
 // while waiting for the partner, don't rely on realtime alone
 setInterval(() => { if (S.couple && (S.stage === 'wait' || (S.stage === 'app' && !pid()))) refreshMeta(); }, 5000);
-sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && S.stage === 'app') { S.stage = 'auth'; render(); } });
+sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { S.recover = true; render(); } if (ev === 'SIGNED_OUT' && S.stage === 'app') { S.stage = 'auth'; render(); } });
+if (FROM_RESET) { S.recover = true; }
 
 if (!NATIVE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);
 render();
