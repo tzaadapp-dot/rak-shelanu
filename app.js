@@ -690,9 +690,10 @@ ${E2E ? `<button class="mrow" data-act="e2esheet"><span class="fi">${ico('lock',
 <div class="mrow" style="flex-wrap:wrap"><span class="fi">${ico('lock', 20)}</span><span class="mt"><b>נעילת האפליקציה</b><span class="sub">${{ none: 'בלי נעילה בטלפון הזה', pin: 'קוד של 4 ספרות בכל פתיחה', bio: bioName() + ' בכל פתיחה', both: bioName() + ', והקוד לגיבוי' }[lockMode()]}</span></span>
 <div class="seg sm" style="flex-basis:100%;margin-top:8px">${[['none', 'בלי'], ['pin', 'קוד'], ['bio', bioName() === 'Face ID' ? 'Face ID' : 'אצבע'], ['both', 'שניהם']].map(([k, l]) => `<button data-act="lockmode" data-v="${k}" aria-selected="${lockMode() === k}">${l}</button>`).join('')}</div></div>
 <a class="mrow" href="privacy.html" data-act="privacy"><span class="fi">${ico('lock')}</span><span class="mt"><b>מדיניות פרטיות</b></span><span class="chev">‹</span></a>
+<a class="mrow" href="mailto:rakshelanu.app@gmail.com"><span class="fi">${ico('talk')}</span><span class="mt"><b>יצירת קשר</b><span class="sub">rakshelanu.app@gmail.com</span></span><span class="chev">‹</span></a>
 ${row('me', 'התנתקות', '', 'logout')}
 <div class="pad">${acctTools()}</div></div>
-<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.15<br>נבנה באהבה בישראל</p>`;
+<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.16<br>נבנה באהבה בישראל</p>`;
 };
 
 V.profile = () => {
