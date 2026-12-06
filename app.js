@@ -103,7 +103,7 @@ const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
 function toast(m) { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); } t.textContent = m; clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 3200); }
-async function run(p, ok) { const { error } = await p; if (error) { console.error(error); toast('לא נשמר, בדקו אינטרנט ונסו שוב'); return false; } if (ok) toast(ok); return true; }
+async function run(p, ok) { const { error } = await p; if (error) { console.error(error); toast(/rak_limit/.test(error.message || '') ? 'הגעתם למכסה היומית. אפשר להמשיך מחר 💛' : 'לא נשמר, בדקו אינטרנט ונסו שוב'); return false; } if (ok) toast(ok); return true; }
 const NOKEY = () => { toast('המכשיר הזה עוד לא אושר, אז אי אפשר לשמור'); return false; };
 async function add(kind, data) {
   let d; try { d = await sealData(data); } catch (_) { return NOKEY(); }
@@ -693,7 +693,7 @@ ${E2E ? `<button class="mrow" data-act="e2esheet"><span class="fi">${ico('lock',
 <a class="mrow" href="mailto:rakshelanu.app@gmail.com"><span class="fi">${ico('talk')}</span><span class="mt"><b>יצירת קשר</b><span class="sub">rakshelanu.app@gmail.com</span></span><span class="chev">‹</span></a>
 ${row('me', 'התנתקות', '', 'logout')}
 <div class="pad">${acctTools()}</div></div>
-<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.18<br>נבנה באהבה בישראל</p>`;
+<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.19<br>נבנה באהבה בישראל</p>`;
 };
 
 V.profile = () => {
@@ -1891,7 +1891,7 @@ document.addEventListener('submit', async e => {
       if (E2E && !K.ck) return NOKEY();
       S.memBusy = true; render(); const refs = [];
       try { for (const p of files) refs.push(await putPhoto(p.f)); }
-      catch (e) { console.error(e); S.memBusy = false; await dropPhotos(refs); render(); toast('התמונה לא עלתה, בדקו אינטרנט ונסו שוב'); return; }
+      catch (e) { console.error(e); S.memBusy = false; await dropPhotos(refs); render(); let full = false; try { const { data } = await sb.rpc('photo_quota_ok'); full = data === false; } catch (_) {} toast(full ? 'הגעתם למכסת התמונות: עד 60 ביום ועד 400 בסך הכל' : 'התמונה לא עלתה, בדקו אינטרנט ונסו שוב'); return; }
       const ok = await add('memory', { text: t, date: d, place: pl, photos: refs, ...(S.memDraft?.planId ? { planId: S.memDraft.planId } : {}) });
       S.memBusy = false; if (ok) { clear('memtxt', 'memplace'); S.memPh = []; S.memDraft = null; toast('נשמר בזיכרונות 📖'); } else await dropPhotos(refs);
       render(); return;
