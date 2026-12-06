@@ -2,12 +2,23 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://esm.sh; connect-src 'self' https://vobgvhyqabbzlrisrsmp.supabase.co wss://vobgvhyqabbzlrisrsmp.supabase.co https://esm.sh; img-src 'self' data: blob: https://vobgvhyqabbzlrisrsmp.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F1B26">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="רק שלנו">
+<meta name="description" content="אפליקציה פרטית לזוגות: פתקי אהבה, מצב רוח, צנצנת דייטים, משחקים וספר זיכרונות. מוצפן, בלי פרסומות.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:title" content="רק שלנו · אפליקציה לזוגות">
+<meta property="og:description" content="פתקי אהבה, מצב רוח, צנצנת דייטים, משחקים וספר זיכרונות. רק לשניכם.">
+<meta property="og:image" content="https://tzaadapp-dot.github.io/rak-shelanu/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="he_IL">
+<meta name="twitter:card" content="summary_large_image">
 <title>רק שלנו</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -17,7 +28,7 @@
 <style>
 /* Design system shared with צעד: same tokens, type and components; accent is ours (set in app.js) */
 [hidden]{display:none!important}
-:root{color-scheme:light;--bg:#EEF4F5;--sur:#FFFFFF;--ink:#12263A;--mut:#5B6F80;--edge:#768C97;--line:#D3E0E3;--sun:#F2B544;--warn:#C2453A;--note:#FFF4D6;--glow:14%;
+:root{color-scheme:light;--bg:#EEF4F5;--sur:#FFFFFF;--ink:#12263A;--mut:#526474;--edge:#768C97;--line:#D3E0E3;--sun:#F2B544;--warn:#C2453A;--note:#FFF4D6;--glow:14%;
   --acc:#C2185B;--accT:#FFFFFF;--h1:#F06292;--h2:#AD1457}
 @media (prefers-color-scheme:dark){:root:not([data-mode=light]){color-scheme:dark;--bg:#0F1B26;--sur:#162736;--ink:#E8F0F3;--mut:#92A6B4;--edge:#5E7A8C;--line:#243746;--warn:#E57368;--note:#2B2A1E;--glow:22%;
   --acc:#F27BA4;--accT:#2A0614;--h1:#F48FB1;--h2:#C2185B}}
@@ -78,7 +89,7 @@ button.card{color:var(--ink);text-align:start;font-weight:400;width:100%;display
 h3.sec{font-size:15px;font-weight:600;color:var(--mut);margin:8px 4px -8px}
 .seg{display:flex;gap:4px;background:var(--sur);border:1.5px solid var(--line);border-radius:14px;padding:4px}
 .seg button{flex:1;background:none;color:var(--mut);border-radius:10px;min-height:44px;padding:0 6px;font-size:15px;font-weight:400}
-.seg button[aria-selected=true]{background:var(--acc);color:var(--accT);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accT);font-weight:600}
 details summary{cursor:pointer;color:var(--mut);min-height:44px;display:flex;align-items:center}
 .center{text-align:center}
 .back{background:none;color:var(--acc);padding:0;min-height:40px;justify-self:start;font-size:15px}
@@ -200,7 +211,7 @@ button.card.lock{display:flex;gap:12px;align-items:center;border-color:var(--sun
 .editp{min-height:40px;margin-top:8px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1.5px solid var(--line);padding-top:14px}
 .stats>div{display:grid;justify-items:center;gap:2px;text-align:center}.stats>div+div{border-inline-start:1.5px solid var(--line)}
-.stats span{color:var(--acc)}.stats b{font-size:24px;line-height:30px;font-weight:800}.stats small{font-size:12px;line-height:16px}
+.stats>div span{color:var(--acc)}.stats b{font-size:24px;line-height:30px;font-weight:800}.stats small{font-size:12px;line-height:16px}
 .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:10px}
 .sw{display:grid;justify-items:center;gap:6px;background:none;color:var(--ink);padding:6px;border-radius:14px;min-height:auto;font-size:13px;font-weight:400;border:2px solid transparent}
 .sw i{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--a) 0 50%,var(--a2) 50%);box-shadow:inset 0 0 0 3px var(--sur),0 0 0 1.5px var(--line)}
@@ -278,7 +289,7 @@ button.danger{background:var(--warn);color:#fff;border-color:var(--warn)}button.
 .hcap{position:absolute;inset:auto 0 0 0;padding:20cqw 8% 7%;background:linear-gradient(transparent,rgb(0 0 0/.72));color:#fff}.hcap p{margin:0;font-size:4.6cqw;font-weight:600;line-height:1.35}.hcap .badd{color:#ffffffd9}.hcap span{font-size:3cqw;opacity:.85}
 .bquote .btxt{font-size:5.4cqw;display:grid;place-items:center;text-align:center}
 .btiles{display:grid;grid-template-columns:repeat(3,1fr);justify-items:stretch;gap:2.5cqw;align-self:stretch;margin-top:3cqw}.stats .btiles:has(>div:nth-child(-n+4):last-child){grid-template-columns:1fr 1fr}
-.btiles div{background:color-mix(in srgb,var(--ba) 10%,transparent);border-radius:2.5cqw;padding:3cqw 1cqw;display:grid;gap:.5cqw}.btiles b{font-size:6.5cqw;color:var(--ba);font-weight:800}.btiles span{font-size:2.8cqw;color:var(--bs)}
+.btiles div{background:color-mix(in srgb,var(--ba) 10%,transparent);border-radius:2.5cqw;padding:3cqw 1cqw;display:grid;gap:.5cqw}.btiles b{font-size:6.5cqw;color:var(--ba);font-weight:800}.book .btiles div span{font-size:2.8cqw;color:var(--bs)}
 .bto{margin:0;font-size:5cqw;font-weight:800}.letter .btxt{font-size:3.5cqw;line-height:1.6}.bsig{margin:0;text-align:end;font-weight:800;color:var(--ba);font-size:4cqw}
 .blk{flex:1;display:grid;place-items:center;align-content:center;gap:2cqw;font-size:12cqw}.blk span{font-size:4cqw;color:var(--bs)}
 .privov{position:fixed;inset:0;z-index:58;background:var(--bg);overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 20px calc(30px + env(safe-area-inset-bottom))}.privbody{max-width:640px;margin:0 auto;line-height:1.65}.privbody h1{font-size:28px}.privbody h2{font-size:20px;margin-top:22px}.privbody ul{padding-inline-start:20px}
@@ -324,6 +335,6 @@ nav .dot{position:absolute;top:2px;left:calc(50% + 6px);background:var(--acc);co
 <body>
 <main id="view"></main>
 <nav id="nav" hidden></nav>
-<script type="module" src="app.js?v=3.17"></script>
+<script type="module" src="app.js?v=3.18"></script>
 </body>
 </html>

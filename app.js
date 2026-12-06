@@ -124,7 +124,7 @@ async function del(id) {
 function nextOcc(e) { const t = dnum(today()); if (!e.yearly) return dnum(e.date) - t; const [, m, d] = e.date.split('-'); const y = new Date().getFullYear(); let k = dnum(y + '-' + m + '-' + d) - t; if (k < 0) k = dnum((y + 1) + '-' + m + '-' + d) - t; return k; }
 const delBtn = id => S.arm === id ? `<button class="mini" data-act="del" data-id="${esc(id)}">בטוח? למחוק</button>` : `<button class="mini" data-act="arm" data-id="${esc(id)}">מחיקה</button>`;
 
-const ICON = { games: '<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/>', home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', notes: '<path d="M5 4h14v11l-5 5H5zM14 20v-5h5"/>', together: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', q: '<path d="M9 9a3 3 0 116 0c0 2-3 2-3 5M12 18v.5"/><circle cx="12" cy="12" r="10"/>', talk: '<path d="M4 5h16v11H9l-5 4z"/>', me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', jar: '<path d="M7 3h10v3a5 5 0 01-1 3l-1 1v9a1 1 0 01-1 1h-4a1 1 0 01-1-1v-9L8 9a5 5 0 01-1-3z"/>', cam: '<path d="M4 7h4l2-3h4l2 3h4v12H4z"/><circle cx="12" cy="13" r="3.5"/>', bell: '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', brush: '<path d="M14 4l6 6-9 9H5v-6z"/>', link: '<path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/>' };
+const ICON = { doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>', access: '<circle cx="12" cy="4.5" r="1.5"/><path d="M5 8l7 1.5L19 8M12 9.5V14l-3 6M12 14l3 6"/>', games: '<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/>', home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', notes: '<path d="M5 4h14v11l-5 5H5zM14 20v-5h5"/>', together: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', q: '<path d="M9 9a3 3 0 116 0c0 2-3 2-3 5M12 18v.5"/><circle cx="12" cy="12" r="10"/>', talk: '<path d="M4 5h16v11H9l-5 4z"/>', me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', jar: '<path d="M7 3h10v3a5 5 0 01-1 3l-1 1v9a1 1 0 01-1 1h-4a1 1 0 01-1-1v-9L8 9a5 5 0 01-1-3z"/>', cam: '<path d="M4 7h4l2-3h4l2 3h4v12H4z"/><circle cx="12" cy="13" r="3.5"/>', bell: '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', brush: '<path d="M14 4l6 6-9 9H5v-6z"/>', link: '<path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/>' };
 const ico = (k, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[k]}</svg>`;
 const TABS = [['home', 'בית'], ['notes', 'פתקים'], ['together', 'ביחד'], ['games', 'משחקים'], ['me', 'אני']];
 const VIEWS = ['home', 'notes', 'together', 'games', 'talk', 'me', 'q', 'profile', 'premium', 'book'];
@@ -133,7 +133,7 @@ const heart = (n, l) => `<svg viewBox="0 0 300 270" role="img" aria-label="${esc
 
 // ===== onboarding, built like צעד: splash → hi → sign-up → focus → notifications → pairing =====
 const FOCUS = ['💬 יותר מילים טובות', '🍿 זמן איכות ודייטים', '🤝 לדבר על מה שמפריע', '🔍 להכיר יותר לעומק', '🫂 תמיכה בימים קשים', '🎁 להפתיע אחד את השני'];
-const dots = n => `<div class="dots" aria-label="שלב ${n} מתוך 4">${[1, 2, 3, 4].map(i => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</div>`;
+const dots = n => `<div class="dots" role="img" aria-label="שלב ${n} מתוך 4">${[1, 2, 3, 4].map(i => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</div>`;
 const backBtn = to => `<button type="button" class="wide ghost" data-act="goto" data-s="${to}">חזרה</button>`;
 // a personal opening screen: the two of you, today's greeting, and how long you've been together
 const face = () => { try { return JSON.parse(ls.get('rak-face') || 'null'); } catch (_) { return null; } };
@@ -197,8 +197,8 @@ ${!GOOGLE_ON ? '' : GBTN.replace('<div class="or">', '<p class="hint" style="mar
 <label for="em">אימייל</label><input id="em" type="email" name="email" autocomplete="username email" inputmode="email" required dir="ltr">
 <label for="pw">סיסמה</label><input id="pw" name="password" type="password" autocomplete="new-password" minlength="6" required dir="ltr"><p class="hint">לפחות 6 תווים.</p>
 ${pnote('אוספים שם, אימייל וסיסמה כדי לפתוח לך חשבון, ושבן/בת הזוג יראו את השם.', 'כל השדות חובה.')}
-<label class="check" style="margin-top:8px"><input id="agree" type="checkbox" required> <span>קראתי את מדיניות הפרטיות, והיא מקובלת עליי</span></label>
-<a class="linkbtn" href="privacy.html" data-act="privacy" style="justify-self:start;display:inline-flex;align-items:center;text-decoration:none;font-weight:600">לקריאת המדיניות</a>
+<label class="check" style="margin-top:8px"><input id="agree" type="checkbox" required> <span>קראתי את מדיניות הפרטיות ואת תנאי השימוש, והם מקובלים עליי</span></label>
+<div class="row" style="gap:4px 16px"><a class="linkbtn" href="privacy.html" data-act="privacy" style="display:inline-flex;align-items:center;text-decoration:none;font-weight:600">מדיניות הפרטיות</a><a class="linkbtn" href="terms.html" data-act="privacy" style="display:inline-flex;align-items:center;text-decoration:none;font-weight:600">תנאי השימוש</a></div>
 ${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}${S.info ? `<p class="info">${esc(S.info)}</p>` : ''}
 <div class="onbbtns"><button class="wide">המשך</button>${backBtn('intro')}</div></form></div>`;
 }
@@ -583,7 +583,7 @@ V.together = () => {
   const evs = of('event').map(e => ({ ...e, k: nextOcc(e) })).sort((a, b) => (a.k < 0) - (b.k < 0) || a.k - b.k);
   const MEMALL = of('memory').sort((a, b) => b.date.localeCompare(a.date)), MEM = isPremium() ? MEMALL : MEMALL.filter(m => dnum(today()) - dnum(m.date) <= 30), memHidden = MEMALL.length - MEM.length;
   const sub = S.sub || 'dates';
-  const seg = `<div class="seg">${[['dates', 'דייטים'], ['events', 'תאריכים'], ['mem', 'זיכרונות']].map(([k, l]) => `<button data-act="sub" data-s="${k}" aria-selected="${sub === k}">${l}</button>`).join('')}</div>`;
+  const seg = `<div class="seg">${[['dates', 'דייטים'], ['events', 'תאריכים'], ['mem', 'זיכרונות']].map(([k, l]) => `<button data-act="sub" data-s="${k}" aria-pressed="${sub === k}">${l}</button>`).join('')}</div>`;
   if (sub === 'events') return `<h2>ביחד</h2>${seg}<div class="card"><form data-form="event"><input id="evtitle" maxlength="80" placeholder="יום הולדת, דייט בשישי, יום נישואין…" required><div class="row"><input id="evdate" type="date" required style="flex:1 1 160px"><label class="check" style="margin:0"><input id="evyear" type="checkbox"> כל שנה</label></div><button>הוספה</button></form>
 <div style="margin-top:10px">${evs.length ? evs.map(e => `<div class="ev"><div>${esc(e.title)}<div class="sub">${heD(e.date)}${e.yearly ? ' · כל שנה' : ''}</div></div><div class="row"><b>${e.k < 0 ? '<span class="sub">עבר</span>' : e.k === 0 ? 'היום!' : e.k + ' ימים'}</b>${e.by === S.me ? delBtn(e.id) : ''}</div></div>`).join('') : '<p class="sub">ימי הולדת, דייטים ותאריכים חשובים יופיעו כאן עם ספירה לאחור.</p>'}</div></div>`;
   if (sub === 'mem') {
@@ -596,7 +596,7 @@ ${m.by !== S.me && !(m.adds || {})[S.me] ? `<details id="d-ma-${esc(m.id)}"><sum
 <div class="card"><form data-form="mem"><label for="memtxt">רגע שאני רוצה לשמור</label><textarea id="memtxt" maxlength="1000" placeholder="הפעם שנתקענו בגשם וצחקנו…">${esc(S.memDraft?.text || '')}</textarea>
 <div class="memphs">${ps.map((p, i) => `<div class="mph"><img src="${esc(p.u)}" alt=""><button type="button" class="mphx" data-act="memphrm" data-i="${i}" aria-label="הסרת התמונה">✕</button></div>`).join('')}${ps.length < MAXPH() ? `<button type="button" class="mphadd" data-act="memphoto">📷<span>${ps.length ? 'עוד תמונה' : 'תמונה'}</span></button>` : ''}</div>
 ${pnote('הזיכרון והתמונות מוצפנים בטלפון לפני שהם נשמרים, ורק שניכם רואים אותם.', 'תמונה ומקום לא חובה.')}
-<div class="row"><input id="memdate" type="date" value="${esc(S.memDraft?.date || today())}" required style="flex:1 1 140px"><input id="memplace" maxlength="40" placeholder="איפה? (לא חובה)" value="${esc(S.memDraft?.place || '')}" style="flex:1 1 140px"></div><button ${S.memBusy ? 'disabled' : ''}>${S.memBusy ? 'שומר…' : 'לשמור'}</button></form></div>
+<div class="row"><input id="memdate" type="date" aria-label="מתי זה היה" value="${esc(S.memDraft?.date || today())}" required style="flex:1 1 140px"><input id="memplace" maxlength="40" placeholder="איפה? (לא חובה)" value="${esc(S.memDraft?.place || '')}" style="flex:1 1 140px"></div><button ${S.memBusy ? 'disabled' : ''}>${S.memBusy ? 'שומר…' : 'לשמור'}</button></form></div>
 ${memHidden ? lockCard('עוד ' + memHidden + ' זיכרונות ישנים', 'כל ההיסטוריה פתוחה בפרימיום') : ''}<div class="list">${MEM.length ? MEM.map(memCard).join('') : '<p class="sub center">הזיכרון הראשון מחכה לכם.</p>'}</div>`;
   }
   if (S.planEdit) return planEditor();
@@ -605,7 +605,7 @@ ${memHidden ? lockCard('עוד ' + memHidden + ' זיכרונות ישנים', '
   const pool = () => [...(src !== 'bank' ? open : []), ...(src !== 'ours' ? BANK.filter(b => !ours.has(b.text) && !(S.bankSkip || []).includes(b.id)) : [])];
   const drB = !dr && S.drawn && BANK.find(b => b.id === S.drawn), d0 = dr || drB, cnt = pool().length;
   return `<h2>ביחד</h2>${seg}${planList()}<h3 style="margin-top:6px">צנצנת הרעיונות</h3><p class="hint" style="margin:-6px 0 8px">הצנצנת משותפת: מה ש${M('אתה מוסיף', 'את מוסיפה')} ${pid() ? esc(pName()) + ' ' + P('רואה', 'רואה') + ' מיד, ושניכם יכולים להגריל' : 'יופיע גם אצל בן או בת הזוג'}.</p>
-<div class="card jar"><div class="seg sm" role="tablist" aria-label="מאיפה להגריל">${[['all', 'מהכל'], ['ours', 'רק שלנו'], ['bank', 'מוכנים']].map(([k, l]) => `<button data-act="jarsrc" data-v="${k}" aria-selected="${src === k}">${l}</button>`).join('')}</div>
+<div class="card jar"><div class="seg sm" role="group" aria-label="מאיפה להגריל">${[['all', 'מהכל'], ['ours', 'רק שלנו'], ['bank', 'מוכנים']].map(([k, l]) => `<button data-act="jarsrc" data-v="${k}" aria-pressed="${src === k}">${l}</button>`).join('')}</div>
 ${d0 ? `<span class="sub">${drB ? drB.cat + ' · מהרעיונות המוכנים' : (d0.by === S.me ? 'רעיון שלך' : 'רעיון של ' + esc(nameOf(d0.by)))}</span><div class="drawn">${esc(d0.text)}</div>
 <div class="row" style="justify-content:center"><button data-act="planidea" data-id="${esc(d0.id)}">לתכנן את זה</button>${pid() ? `<button class="ghost" data-act="sendidea" data-id="${esc(d0.id)}">לשלוח ל${esc(pName())} 💌</button>` : ''}</div>
 <div class="row" style="justify-content:center"><button class="ghost" data-act="draw">תגריל שוב</button>${drB ? `<button class="mini" data-act="bankadd" data-id="${esc(drB.id)}">לצנצנת שלנו</button><button class="mini" data-act="bankskip" data-id="${esc(drB.id)}">לא בשבילנו</button>` : `<button class="mini" data-act="ideadone" data-id="${esc(d0.id)}">כבר עשינו</button>`}</div>`
@@ -640,7 +640,7 @@ V.talk = () => {
   const all = of('issue'), L = all.filter(i => S.issueF === 'open' ? i.status !== 'solved' : i.status === 'solved');
   return `<button class="back" data-act="tab" data-t="me">› חזרה</button><h2>לדבר בנחת</h2><p class="sub" style="margin:-10px 0 0">מקום שקט לדברים שפחות נעים להגיד בפנים.</p><details class="guide" id="d-guide"><summary><b>איך מעלים בלי לריב</b></summary><ul><li>מדברים על המצב, לא על האדם.</li><li>"הרגשתי…" במקום "${P('אתה', 'את')} תמיד…".</li><li>אומרים מה כן היה עוזר.</li><li>קוראים, לוחצים "שמעתי אותך", ומדברים כששניכם רגועים.</li></ul></details>
 <details class="card" id="d-newissue" ${all.length ? '' : 'open'}><summary><b>להעלות נקודה חדשה</b></summary><form data-form="issue"><label for="iswhat">מה קרה?</label><textarea id="iswhat" maxlength="800" required placeholder="מה היה המצב, בלי האשמות"></textarea><label for="isfeel">מה הרגשתי</label><input id="isfeel" maxlength="200" placeholder="${M('נעלבתי, לא ראו אותי, הייתי לחוץ', 'נעלבתי, לא ראו אותי, הייתי לחוצה')}…"><label for="iswant">מה היה עוזר לי</label><input id="iswant" maxlength="300" placeholder="שנדבר על זה, ${P('שתשאל', 'שתשאלי')}, שנחליט יחד…"><button>להעלות לשיחה</button></form></details>
-<div class="seg">${[['open', 'פתוחים (' + all.filter(i => i.status !== 'solved').length + ')'], ['solved', 'פתרנו (' + all.filter(i => i.status === 'solved').length + ')']].map(([k, l]) => `<button data-act="if" data-f="${k}" aria-selected="${S.issueF === k}">${l}</button>`).join('')}</div>
+<div class="seg">${[['open', 'פתוחים (' + all.filter(i => i.status !== 'solved').length + ')'], ['solved', 'פתרנו (' + all.filter(i => i.status === 'solved').length + ')']].map(([k, l]) => `<button data-act="if" data-f="${k}" aria-pressed="${S.issueF === k}">${l}</button>`).join('')}</div>
 <div class="list">${L.length ? L.map(i => { const st = ST[i.status] || ST.new, mine = i.by === S.me, id = esc(i.id); return `<div class="card issue ${i.status === 'solved' ? 'solved' : ''}"><div class="row" style="justify-content:space-between"><span class="sub">${mine ? 'העליתי' : G(i.by, 'העלה ', 'העלתה ') + esc(nameOf(i.by))} · ${fmt(i.at)}</span><span class="pill ${st[1]}">${st[0]}</span></div><dl><dt>מה קרה</dt><dd>${esc(i.what)}</dd>${i.feel ? `<dt>מה הרגשתי</dt><dd>${esc(i.feel)}</dd>` : ''}${i.want ? `<dt>מה היה עוזר</dt><dd>${esc(i.want)}</dd>` : ''}${i.side ? `<dt>הצד של ${esc(nameOf(i.sideBy))}</dt><dd>${esc(i.side)}</dd>` : ''}${i.res ? `<dt>מה סיכמנו</dt><dd>${esc(i.res)}</dd>` : ''}</dl>
 ${i.status === 'new' && !mine ? `<button data-act="heard" data-id="${id}">שמעתי אותך</button>` : ''}
 ${i.status === 'new' && mine ? `<p class="sub">מחכה ש${esc(pName())} ${P('יקרא', 'תקרא')}.</p>` : ''}
@@ -681,19 +681,19 @@ ${sw('remind', 'תזכורות', 'בערב, אם השאלה של היום מחכ
 ${p.ios ? '<p class="sub pad" style="margin:0">באייפון: כפתור השיתוף בספארי ← "הוספה למסך הבית", ופותחים מהאייקון.</p>' : ''}
 </div>
 
-<h3 class="sec">עיצוב</h3><div class="card pad"><b>מצב תצוגה</b><div class="seg" style="margin:10px 0 16px">${MODES.map(([k, l]) => `<button data-act="mode" data-k="${k}" aria-selected="${MODE === k}">${l}</button>`).join('')}</div>
+<h3 class="sec">עיצוב</h3><div class="card pad"><b>מצב תצוגה</b><div class="seg" style="margin:10px 0 16px">${MODES.map(([k, l]) => `<button data-act="mode" data-k="${k}" aria-pressed="${MODE === k}">${l}</button>`).join('')}</div>
 <b>צבע האפליקציה</b><p class="hint">${MODE === 'auto' ? 'בהיר או כהה משתנה לבד לפי הגדרות הטלפון.' : 'אפשר לבחור כל צבע, בכל מצב.'}</p><div class="swatches">${Object.entries(THEMES).map(([k, t]) => `<button class="sw" data-act="theme" data-k="${k}" aria-pressed="${S.theme === k}" style="--a:${t.l[0]};--a2:${t.d[0]}"><i></i>${t.name}</button>`).join('')}</div>
 </div>
 
 <h3 class="sec">פרטיות וחשבון</h3><div class="card group">
 ${E2E ? `<button class="mrow" data-act="e2esheet"><span class="fi">${ico('lock', 20)}</span><span class="mt"><b>מוצפן מקצה לקצה 🔐</b><span class="sub">${K.rows.filter(r => r.wrapped).length} מכשירים מאושרים · קוד שחזור</span></span><span class="chev">‹</span></button>` : ''}
 <div class="mrow" style="flex-wrap:wrap"><span class="fi">${ico('lock', 20)}</span><span class="mt"><b>נעילת האפליקציה</b><span class="sub">${{ none: 'בלי נעילה בטלפון הזה', pin: 'קוד של 4 ספרות בכל פתיחה', bio: bioName() + ' בכל פתיחה', both: bioName() + ', והקוד לגיבוי' }[lockMode()]}</span></span>
-<div class="seg sm" style="flex-basis:100%;margin-top:8px">${[['none', 'בלי'], ['pin', 'קוד'], ['bio', bioName() === 'Face ID' ? 'Face ID' : 'אצבע'], ['both', 'שניהם']].map(([k, l]) => `<button data-act="lockmode" data-v="${k}" aria-selected="${lockMode() === k}">${l}</button>`).join('')}</div></div>
-<a class="mrow" href="privacy.html" data-act="privacy"><span class="fi">${ico('lock')}</span><span class="mt"><b>מדיניות פרטיות</b></span><span class="chev">‹</span></a>
+<div class="seg sm" style="flex-basis:100%;margin-top:8px">${[['none', 'בלי'], ['pin', 'קוד'], ['bio', bioName() === 'Face ID' ? 'Face ID' : 'אצבע'], ['both', 'שניהם']].map(([k, l]) => `<button data-act="lockmode" data-v="${k}" aria-pressed="${lockMode() === k}">${l}</button>`).join('')}</div></div>
+<a class="mrow" href="privacy.html" data-act="privacy"><span class="fi">${ico('lock')}</span><span class="mt"><b>מדיניות פרטיות</b></span><span class="chev">‹</span></a><a class="mrow" href="terms.html" data-act="privacy"><span class="fi">${ico('doc')}</span><span class="mt"><b>תנאי שימוש</b></span><span class="chev">‹</span></a><a class="mrow" href="accessibility.html" data-act="privacy"><span class="fi">${ico('access')}</span><span class="mt"><b>הצהרת נגישות</b></span><span class="chev">‹</span></a>
 <a class="mrow" href="mailto:rakshelanu.app@gmail.com"><span class="fi">${ico('talk')}</span><span class="mt"><b>יצירת קשר</b><span class="sub">rakshelanu.app@gmail.com</span></span><span class="chev">‹</span></a>
 ${row('me', 'התנתקות', '', 'logout')}
 <div class="pad">${acctTools()}</div></div>
-<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.17<br>נבנה באהבה בישראל</p>`;
+<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.18<br>נבנה באהבה בישראל</p>`;
 };
 
 V.profile = () => {
@@ -704,7 +704,7 @@ V.profile = () => {
 <span class="hint">לחיצה על התמונה לעריכה</span></div>
 ${pid() ? `<div class="card"><form data-form="setnick"><b style="font-size:18px">איך ${M('אתה קורא', 'את קוראת')} ל${esc(realName(pid()))}? 💕</b><p class="hint">הכינוי יופיע אצלך במקום השם, ו${esc(realName(pid()))} ${P('יראה', 'תראה')} אותו בפרופיל ${P('שלו', 'שלה')}.</p>
 <input id="setnick" value="${esc(myNick)}" maxlength="24" placeholder="מותק, חיים שלי, בובה…"><div class="row"><button style="flex:1">שמירת הכינוי</button>${myNick ? '<button type="button" class="mini" data-act="clearnick">בלי כינוי</button>' : ''}</div></form></div>` : ''}
-<div class="card"><form data-form="setname"><b style="font-size:18px">השם שלי</b><p class="hint">איך קוראים לך. ${pid() ? esc(realName(pid())) + ' ' + P('רואה', 'רואה') + ' אותו אם אין כינוי.' : ''}</p><input id="setname" value="${esc(me.name || '')}" maxlength="30" required><button>שמירת השם</button></form></div>`;
+<div class="card"><form data-form="setname"><b style="font-size:18px">השם שלי</b><p class="hint">איך קוראים לך. ${pid() ? esc(realName(pid())) + ' ' + P('רואה', 'רואה') + ' אותו אם אין כינוי.' : ''}</p><input id="setname" aria-label="השם שלי" value="${esc(me.name || '')}" maxlength="30" required><button>שמירת השם</button></form></div>`;
 };
 function sheetView() {
   if (S.sheet !== 'avatar') return '';
@@ -768,12 +768,12 @@ ${isPremium() ? `<div class="card center"><b>הפרימיום שלכם פעיל 
 <p class="hint center">פתקים, חיבוקים, השאלה היומית, תאריכים, צנצנת הרעיונות וזיכרונות נשארים בחינם, תמיד.</p>`;
 // ===== memory book: photos, designs, and a printable PDF =====
 const BOOK_THEMES = {
-  rose: { name: 'רומנטי', bg: '#fdf0f2', ink: '#4a2230', acc: '#c2185b', sub: '#9a6b78', frame: 'round', orn: '♥' },
-  classic: { name: 'קלאסי', bg: '#f6efe2', ink: '#3e3122', acc: '#8a6a3b', sub: '#8c7a62', frame: 'border', orn: '❦' },
-  polar: { name: 'פולארויד', bg: '#e6d9c2', ink: '#3b3328', acc: '#b5543c', sub: '#7d6d58', frame: 'polaroid', orn: '✿' },
+  rose: { name: 'רומנטי', bg: '#fdf0f2', ink: '#4a2230', acc: '#c2185b', sub: '#825360', frame: 'round', orn: '♥' },
+  classic: { name: 'קלאסי', bg: '#f6efe2', ink: '#3e3122', acc: '#8a6a3b', sub: '#6e5c44', frame: 'border', orn: '❦' },
+  polar: { name: 'פולארויד', bg: '#e6d9c2', ink: '#3b3328', acc: '#b5543c', sub: '#5f4f3a', frame: 'polaroid', orn: '✿' },
   night: { name: 'לילה', bg: '#1d2340', ink: '#f3ead6', acc: '#d9b45a', sub: '#b8b2a0', frame: 'gold', orn: '✦' },
-  minimal: { name: 'מינימלי', bg: '#ffffff', ink: '#111111', acc: '#111111', sub: '#777777', frame: 'square', orn: '·' },
-  garden: { name: 'פרחוני', bg: '#eef3e8', ink: '#2f3d2c', acc: '#5d8a4e', sub: '#6f7f68', frame: 'round', orn: '❀' },
+  minimal: { name: 'מינימלי', bg: '#ffffff', ink: '#111111', acc: '#111111', sub: '#656565', frame: 'square', orn: '·' },
+  garden: { name: 'פרחוני', bg: '#eef3e8', ink: '#2f3d2c', acc: '#5d8a4e', sub: '#51614a', frame: 'round', orn: '❀' },
 };
 const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 const monthYear = d => { const [y, m] = d.split('-'); return MONTHS[+m - 1] + ' ' + y; };
@@ -1032,7 +1032,7 @@ ${L.length ? `<div class="list">${L.map(l => { const mineL = l.by === S.me, open
 V.book = () => {
   const k = bookKey(), th = BOOK_THEMES[k], pages = bookPages();
   const head = `<button class="back" data-act="tab" data-t="together">› חזרה</button><h1>ספר הזיכרונות 📖</h1>`;
-  const book = `<div class="book" data-frame="${th.frame}" data-theme="${k}" style="--bp:${th.bg};--bi:${th.ink};--ba:${th.acc};--bs:${th.sub}">${pages.map(p => pageHTML(p, th)).join('')}</div>`;
+  const book = `<div class="book" tabindex="0" role="region" aria-label="ספר הזיכרונות" data-frame="${th.frame}" data-theme="${k}" style="--bp:${th.bg};--bi:${th.ink};--ba:${th.acc};--bs:${th.sub}">${pages.map(p => pageHTML(p, th)).join('')}</div>`;
   if (!isPremium()) return `${head}<p class="sub">כל הזיכרונות שלכם, עם התמונות, כספר שמדפדפים בו. 6 עיצובים, ואפשר להדפיס או להזמין בכריכה.</p><div class="bpeek">${book}</div>${lockCard('ספר הזיכרונות פתוח בפרימיום', 'עיצובים, דפדוף, PDF להדפסה וספר בכריכה')}`;
   return `${head}${book}<p class="hint center" style="margin-top:6px">${pages.length} עמודים · מחליקים הצידה כדי לדפדף</p>${bookTools()}
 <h3 class="sec">העיצוב של הספר</h3><div class="bthemes">${Object.entries(BOOK_THEMES).map(([key, t]) => `<button class="btheme" data-act="booktheme" data-k="${key}" aria-pressed="${k === key}"><i style="background:${t.bg};color:${t.acc};border-color:${t.acc}">${t.orn}</i>${t.name}</button>`).join('')}</div>
@@ -1282,11 +1282,14 @@ async function bioUnlock() {
   catch (_) { S.bioBusy = false; S.pinMsg = 'לא זוהה. אפשר להקיש את הקוד'; render(); }
 }
 // the privacy policy, shown over the current screen
-function privView() { return `<div class="privov" role="dialog" aria-label="מדיניות פרטיות"><button class="back" data-act="privclose">› חזרה</button><div class="privbody">${S.privHTML || '<p class="sub">טוען…</p>'}</div></div>`; }
-async function openPrivacy() {
-  S.priv = true; render();
-  if (!S.privHTML) { try { const h = await (await fetch('privacy.html', { cache: 'no-cache' })).text(); S.privHTML = (h.match(/<main>([\s\S]*)<\/main>/) || [, ''])[1] || '<p>לא נטען, בדקו אינטרנט</p>'; } catch (_) { S.privHTML = '<p>לא נטען, בדקו אינטרנט</p>'; } render(); }
+const DOCS = { 'privacy.html': 'מדיניות פרטיות', 'terms.html': 'תנאי שימוש', 'accessibility.html': 'הצהרת נגישות' };
+function privView() { return `<div class="privov" role="dialog" aria-label="${DOCS[S.privPage || 'privacy.html']}"><button class="back" data-act="privclose">› חזרה</button><div class="privbody">${S.privHTML || '<p class="sub">טוען…</p>'}</div></div>`; }
+async function openPrivacy(page = 'privacy.html') {
+  if (!DOCS[page]) page = 'privacy.html';
+  S.priv = true; S.privPage = page; S.privCache = S.privCache || {}; S.privHTML = S.privCache[page] || ''; render();
+  if (!S.privHTML) { try { const h = await (await fetch(page, { cache: 'no-cache' })).text(); S.privHTML = (h.match(/<main>([\s\S]*)<\/main>/) || [, ''])[1] || '<p>לא נטען, בדקו אינטרנט</p>'; S.privCache[page] = S.privHTML; } catch (_) { S.privHTML = '<p>לא נטען, בדקו אינטרנט</p>'; } render(); document.querySelector('.privov')?.scrollTo(0, 0); }
 }
+
 const lockMode = () => pinSaved() && bioSaved() ? 'both' : pinSaved() ? 'pin' : bioSaved() ? 'bio' : 'none';
 const lockActive = () => (S.locked && ['app', 'welcome', 'wait'].includes(S.stage)) || !!S.pinMode;
 function lockView() {
@@ -1627,6 +1630,7 @@ photoIn.addEventListener('change', async () => {
 });
 document.addEventListener('input', e => { if (e.target.type === 'date') e.target.dataset.touched = 1; });
 document.addEventListener('click', async e => {
+  const dl = e.target.closest('.privbody a[href]'); if (dl && DOCS[dl.getAttribute('href')]) { e.preventDefault(); openPrivacy(dl.getAttribute('href')); return; }
   const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act, id = b.dataset.id;
   if (a !== 'arm' && a !== 'del') S.arm = null;
   if (a === 'tab') return go(b.dataset.t);
@@ -1735,7 +1739,7 @@ document.addEventListener('click', async e => {
   if (a === 'pincancel') { S.lockTarget = null; if (lockMode() === 'none') ls.del('rak-bio'); S.pinMode = null; S.pinBuf = ''; S.pinMsg = ''; render(); return; }
   if (a === 'pinforgot') { try { localStorage.removeItem('rak-pin'); localStorage.removeItem('rak-bio'); } catch (_) { } S.locked = false; S.pinBuf = ''; S.pinMsg = ''; await signOutLocal(); toast('הנעילה בוטלה. נכנסים שוב עם האימייל והסיסמה'); return; }
   if (a === 'biounlock') { bioUnlock(); return; }
-  if (a === 'privacy') { e.preventDefault(); openPrivacy(); return; }
+  if (a === 'privacy') { e.preventDefault(); openPrivacy(b.getAttribute('href')); return; }
   if (a === 'policyok') { const prefs = { ...(S.members[S.me]?.prefs || {}), pv: POLICY_VER }; if (await run(sb.from('members').update({ prefs }).eq('user_id', S.me))) { S.members[S.me].prefs = prefs; render(); } return; }
   if (a === 'privclose') { S.priv = false; render(); return; }
   if (a === 'lockmode') {
