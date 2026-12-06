@@ -99,7 +99,7 @@ const NOKEY = () => { toast('המכשיר הזה עוד לא אושר, אז אי
 async function add(kind, data) {
   let d; try { d = await sealData(data); } catch (_) { return NOKEY(); }
   const { data: row, error } = await sb.from('items').insert({ couple_id: S.couple.id, kind, data: d }).select().single();
-  if (error) { console.error(error); toast('לא נשמר, בדקו אינטרנט ונסו שוב'); return false; }
+  if (error) { console.error(error); toast(/rak_limit/.test(error.message || '') ? 'הגעתם למכסה היומית. אפשר להמשיך מחר 💛' : 'לא נשמר, בדקו אינטרנט ונסו שוב'); return false; }
   if (row && !S.items.some(i => i.id === row.id)) { S.items.unshift({ ...row, data }); S.items.sort((a, b) => b.created_at.localeCompare(a.created_at)); if (S.stage === 'app') render(); }
   return true;
 }
@@ -306,7 +306,25 @@ const QB = [
 const FOCUS_TOPIC = { '💬 יותר מילים טובות': 'words', '🍿 זמן איכות ודייטים': 'time', '🤝 לדבר על מה שמפריע': 'talk', '🔍 להכיר יותר לעומק': 'deep', '🫂 תמיכה בימים קשים': 'support', '🎁 להפתיע אחד את השני': 'surprise' };
 // both partners get the same question: the choice depends only on the date and both people's picks
 function coupleTopics() { const t = new Set(); for (const m of Object.values(S.members || {})) for (const f of (m.prefs?.focus || [])) if (FOCUS_TOPIC[f]) t.add(FOCUS_TOPIC[f]); return [...t].sort(); }
+// special days by the Israeli calendar and by the couple's own dates: a home card and that day's question
+function hebDay(k) { try { const p = new Intl.DateTimeFormat('he-u-ca-hebrew', { month: 'long', day: 'numeric' }).formatToParts(new Date(k + 'T12:00:00')); return { d: +p.find(x => x.type === 'day').value, m: p.find(x => x.type === 'month').value }; } catch (_) { return { d: 0, m: '' }; } }
+function specialDay(k = today()) {
+  const [y, mo, d] = k.split('-').map(Number), h = hebDay(k), st = S.couple?.start_date;
+  if (st) {
+    const days = dnum(k) - dnum(st);
+    if (days > 0 && st.slice(5) === k.slice(5)) { const n = y - +st.slice(0, 4); return { e: '💍', t: n === 1 ? 'שנה ביחד היום!' : n + ' שנים ביחד היום!', q: 'מה הרגע מהשנה האחרונה שהכי תרצו לזכור?' }; }
+    if (days > 0 && days % 100 === 0) return { e: '🎉', t: days.toLocaleString('he-IL') + ' ימים ביחד!', q: 'מה השתנה אצלך מאז שהתחלנו?' };
+  }
+  if (h.m === 'אב' && h.d === 15) return { e: '💞', t: 'ט״ו באב שמח', q: 'מתי הרגשת שזה רציני בינינו?' };
+  if (mo === 2 && d === 14) return { e: '💌', t: 'ולנטיין שמח', q: 'מה הדבר הכי רומנטי שקרה לנו עד היום?' };
+  if (h.m === 'תשרי' && h.d <= 2) return { e: '🍎', t: 'שנה טובה', q: 'מה הכי תרצו שיקרה לכם ביחד בשנה החדשה?' };
+  if ((h.m === 'כסלו' && h.d >= 25) || (h.m === 'טבת' && h.d <= 2)) return { e: '🕎', t: 'חנוכה שמח', q: 'מה הדבר שהכי מאיר לך את התקופה הזאת?' };
+  if (mo === 1 && d === 1) return { e: '🥂', t: 'שנה אזרחית חדשה', q: 'מה דבר אחד חדש שתרצו לנסות ביחד השנה?' };
+  return null;
+}
+const specialCard = () => (sp => sp ? `<div class="card game"><div class="gh"><span class="gi">${sp.e}</span><div><b>${esc(sp.t)}</b><span class="sub">השאלה של היום מיוחדת ליום הזה</span></div></div></div>` : '')(specialDay());
 function qFor(k) {
+  const sp = specialDay(k); if (sp) return sp.q;
   const n = dnum(k), topics = coupleTopics(), pick = list => list[((n * 37) % list.length + list.length) % list.length][0];
   if (topics.length && n % 3 !== 2) { const pref = QB.filter(q => topics.includes(q[1])); if (pref.length) return pick(pref); }
   return pick(QB);
@@ -394,14 +412,15 @@ V.home = () => {
   return `<header class="hhead">${avatar(S.me, me, 'sm')}<div class="hh"><span class="sub">${greet()}${days != null ? ' · יום ' + days.toLocaleString('he-IL') : ''}</span><b>${esc(me)}</b></div>
 <div class="pills"><button class="hp ${u ? 'on' : ''}" data-act="tab" data-t="notes" aria-label="פתקים חדשים">${ico('notes', 20)}<b>${u}</b></button><button class="hp ${gt ? 'on' : ''}" data-act="tab" data-t="games" aria-label="משחקים שמחכים לך">${ico('games', 20)}<b>${gt}</b></button></div></header>
 ${policyCard()}<section class="hero">${days != null ? heart(days.toLocaleString('he-IL'), days === 1 ? 'יום ביחד' : 'ימים ביחד') : heart('♥', 'הוסיפו תאריך ב"אני"')}</section>
-${moodCard()}
-${(o => o ? (y => `<button class="card otd" data-act="otd">${(o.photos || [])[0] ? `<div class="ph">${phImg(o.photos[0])}</div>` : '<span class="gi">📖</span>'}<span class="mt"><b>היום ${y === 1 ? 'לפני שנה' : `לפני ${y} שנים`}</b><span class="sub">${esc((o.text || '').slice(0, 80))}</span></span><span class="chev">‹</span></button>`)(+today().slice(0, 4) - +o.date.slice(0, 4)) : '')(onThisDay())}
-${!pid() ? (() => { const msg = encodeURIComponent('פתחתי לנו מקום ב"רק שלנו" ❤️\nנכנסים, נרשמים, ומכניסים את הקוד: ' + S.couple.code); return `<div class="card" style="border-color:var(--sun);display:grid;gap:10px"><b>עוד לא התחברתם</b><span class="sub">שלחו לבן/בת הזוג את הקוד <b dir="ltr" style="color:var(--acc)">${esc(S.couple.code)}</b>. ברגע שיצטרפו, הכול יתחבר לבד.</span><a class="wide wa" style="min-height:46px;font-size:16px" href="https://wa.me/?text=${msg}" target="_blank" rel="noopener">שליחה בוואטסאפ</a></div>`; })() : ''}
 ${hug ? `<div class="alert"><h3>${esc(nameOf(hug.by))} ${G(hug.by, 'צריך', 'צריכה')} חיבוק</h3>${hug.text ? `<div>${esc(hug.text)}</div>` : ''}<div class="sub" style="color:#fff">${fmtT(hug.at)}</div><button data-act="hugback" data-id="${esc(hug.id)}">${M('שולח', 'שולחת')} חיבוק בחזרה</button></div>` : ''}
-${pushCard()}
-${last ? `<button class="plain" data-act="tab" data-t="notes"><div class="sub" style="margin-bottom:6px">הפתק האחרון מ${esc(nameOf(last.by))}${unseen() ? ' · חדש' : ''}</div><div class="note clamp">${esc(last.text)}<div class="meta"><span>${fmtT(last.at)}</span></div></div></button>` : ''}
-<button class="card qcard" data-act="tab" data-t="q"><div class="row" style="justify-content:space-between"><b>השאלה של היום</b>${myA ? (herA ? '<span class="pill hot">שניכם עניתם</span>' : '<span class="pill">ענית</span>') : '<span class="pill hot">מחכה לך</span>'}</div><p>${esc(qText(tk))}</p></button>
+${specialCard()}${moodCard()}
+${!pid() ? (() => { const msg = encodeURIComponent('פתחתי לנו מקום ב"רק שלנו" ❤️\nנכנסים, נרשמים, ומכניסים את הקוד: ' + S.couple.code); return `<div class="card" style="border-color:var(--sun);display:grid;gap:10px"><b>עוד לא התחברתם</b><span class="sub">שלחו לבן/בת הזוג את הקוד <b dir="ltr" style="color:var(--acc)">${esc(S.couple.code)}</b>. ברגע שיצטרפו, הכול יתחבר לבד.</span><a class="wide wa" style="min-height:46px;font-size:16px" href="https://wa.me/?text=${msg}" target="_blank" rel="noopener">שליחה בוואטסאפ</a></div>`; })() : ''}
 <div class="card"><form data-form="hug"><h3>קשה לי היום</h3><input id="hugtxt" maxlength="200" placeholder="משפט קצר (לא חובה)"><button>שליחת "${M('צריך', 'צריכה')} חיבוק" ל${esc(pName())}</button></form></div>
+${last ? `<button class="plain" data-act="tab" data-t="notes"><div class="sub" style="margin-bottom:6px">הפתק האחרון מ${esc(nameOf(last.by))}${unseen() ? ' · חדש' : ''}</div><div class="note clamp">${esc(last.text)}<div class="meta"><span>${fmtT(last.at)}</span></div></div></button>` : ''}
+${challengeCard()}
+<button class="card qcard" data-act="tab" data-t="q"><div class="row" style="justify-content:space-between"><b>השאלה של היום</b>${myA ? (herA ? '<span class="pill hot">שניכם עניתם</span>' : '<span class="pill">ענית</span>') : '<span class="pill hot">מחכה לך</span>'}</div><p>${esc(qText(tk))}</p></button>
+${pushCard()}
+${(o => o ? (y => `<button class="card otd" data-act="otd">${(o.photos || [])[0] ? `<div class="ph">${phImg(o.photos[0])}</div>` : '<span class="gi">📖</span>'}<span class="mt"><b>היום ${y === 1 ? 'לפני שנה' : `לפני ${y} שנים`}</b><span class="sub">${esc((o.text || '').slice(0, 80))}</span></span><span class="chev">‹</span></button>`)(+today().slice(0, 4) - +o.date.slice(0, 4)) : '')(onThisDay())}
 ${upcomingPlans()[0] ? (p => `<button class="card plan" data-act="openplan" data-id="${esc(p.id)}"><span class="pdate"><b>${+p.date.split('-')[2]}</b>${new Date(p.date + 'T12:00:00').toLocaleDateString('he-IL', { month: 'short' })}</span><span class="pinfo"><span class="sub">הדייט הבא</span><b>${planTitle(p)}</b><span class="sub">${whenTxt(planDays(p))}${p.time ? ' · ' + p.time : ''}</span></span><span class="chev">‹</span></button>`)(upcomingPlans()[0]) : ''}
 ${up ? `<button class="card ev" data-act="tab" data-t="together"><div><span class="sub">הדבר הבא</span><div>${esc(up.title)}</div></div><b>${up.k === 0 ? 'היום!' : up.k === 1 ? 'מחר' : 'עוד ' + up.k + ' ימים'}</b></button>` : ''}`;
 };
@@ -521,6 +540,35 @@ function streak() {
   if (!(cur && Object.keys(cur.done || {}).length >= 2)) d = new Date(d - 7 * 864e5);
   for (;;) { const c = challengeOf(weekKey(d)); if (c && Object.keys(c.done || {}).length >= 2) { n++; d = new Date(d - 7 * 864e5); } else return n; }
 }
+// ===== love languages quiz: 10 pairs, each person keeps their own result (kind game, type ll) =====
+const LL = { w: ['💬', 'מילים טובות'], t: ['⏳', 'זמן ביחד'], g: ['🎁', 'הפתעות קטנות'], a: ['🤲', 'עזרה ומעשים'], p: ['🤗', 'מגע וחיבוק'] };
+const LLS = {
+  w: ['כשאומרים לי מילים טובות ומחמאות', 'הודעה מתוקה באמצע היום'],
+  t: ['ערב רק שלנו, בלי טלפונים', 'הליכה ושיחה ארוכה ביחד'],
+  g: ['הפתעה קטנה שמראה שחשבו עליי', 'משהו קטן שהביאו לי "סתם ככה"'],
+  a: ['כשעוזרים לי בלי שביקשתי', 'כשמישהו לוקח ממני משימה ביום עמוס'],
+  p: ['חיבוק ארוך כשנפגשים בסוף היום', 'להחזיק ידיים או להתכרבל']
+};
+const LLQ = [['w', 't'], ['g', 'a'], ['p', 'w'], ['t', 'g'], ['a', 'p'], ['w', 'g'], ['t', 'a'], ['p', 'g'], ['a', 'w'], ['t', 'p']];
+const llOf = id => games().find(g => g.type === 'll' && g.by === id);
+const llTop = sc => Object.entries(sc || {}).sort((a, b) => b[1] - a[1])[0]?.[0];
+const llLine = (id, label) => { const r = llOf(id), k = r && llTop(r.sc); return k ? `<div class="row" style="justify-content:space-between"><span>${label}</span><b>${LL[k][0]} ${LL[k][1]}</b></div>` : ''; };
+function llCard() {
+  const mine = llOf(S.me), hers = pid() && llOf(pid());
+  return `<div class="card game"><div class="gh"><span class="gi">💗</span><div><b>שפות האהבה</b><span class="sub">10 שאלות קצרות: איך הכי ${M('נעים לך', 'נעים לך')} לקבל אהבה?</span></div></div>
+${mine || hers ? `<div style="display:grid;gap:6px;margin:4px 0 10px">${llLine(S.me, 'אני')}${hers ? llLine(pid(), esc(pName())) : `<span class="sub">${esc(pName())} עוד לא ${P('עשה', 'עשתה')} את השאלון</span>`}</div>` : ''}
+<button data-act="llstart">${mine ? 'לעשות שוב' : 'להתחיל'}</button></div>`;
+}
+function llView() {
+  const L = S.ll;
+  if (L.i >= LLQ.length) {
+    const sc = L.sc, max = Math.max(1, ...Object.values(sc)), hers = pid() && llOf(pid());
+    return `<button class="back" data-act="llclose">› חזרה</button><h2>שפות האהבה שלך</h2><div class="card" style="display:grid;gap:10px">${Object.entries(LL).sort((a, b) => (sc[b[0]] || 0) - (sc[a[0]] || 0)).map(([k, [e, n]]) => `<div><div class="row" style="justify-content:space-between"><span>${e} ${n}</span><b>${sc[k] || 0}</b></div><div style="height:8px;border-radius:8px;background:var(--line)"><div style="height:8px;border-radius:8px;background:var(--acc);width:${Math.round(((sc[k] || 0) / max) * 100)}%"></div></div></div>`).join('')}</div>
+<p class="hint">${hers ? 'אצל ' + esc(pName()) + ' הכי חשוב: ' + LL[llTop(hers.sc)][0] + ' ' + LL[llTop(hers.sc)][1] + '.' : esc(pName()) + ' ' + P('יקבל', 'תקבל') + ' הזמנה לעשות את השאלון, ואז תראו גם את התוצאה ' + P('שלו', 'שלה') + '.'}</p><button data-act="llclose">סיום</button>`;
+  }
+  const [a, b] = LLQ[L.i], v = L.i % 2;
+  return `<button class="back" data-act="llclose">› חזרה</button><h2>שפות האהבה</h2><p class="sub">שאלה ${L.i + 1} מתוך ${LLQ.length}</p><h3>מה גורם לך להרגיש ${M('אהוב', 'אהובה')} יותר?</h3><div style="display:grid;gap:10px">${[a, b].map(k => `<button class="card" style="text-align:start;font-size:17px" data-act="llpick" data-v="${k}">${LL[k][0]} ${LLS[k][v]}</button>`).join('')}</div>`;
+}
 function playView() {
   const pl = S.play, i = pl.answers.length;
   const head = `<button class="back" data-act="gameexit">› יציאה</button><div class="dots" style="justify-content:center">${[0, 1, 2, 3, 4].map(k => `<i class="${k <= i ? 'on' : ''}" style="width:${k === i ? 40 : 22}px"></i>`).join('')}</div>`;
@@ -545,13 +593,18 @@ function resultView(g) {
   return `<button class="back" data-act="gameclose">› כל המשחקים</button><div class="card center"><span class="sub">מי מכיר את מי?</span><h1 style="font-size:44px;line-height:52px">${done ? sc + '/5' : '⏳'}</h1><b>${done ? (guesser === S.me ? (sc >= 4 ? M('אתה מכיר', 'את מכירה') + ' ממש טוב 🏆' : 'יש עוד מה ללמוד 😉') : esc(nameOf(guesser)) + ' ' + G(guesser, 'ניחש', 'ניחשה') + ' ' + sc + ' נכון') : 'מחכים ש' + esc(nameOf(guesser)) + ' ' + G(guesser, 'ינחש', 'תנחש')}</b></div>
 <div class="card group">${g.qs.map((q, i) => { const o = GQ[q][2], ans = g.answers[i], gs = done ? g.guesses[i] : null; return `<div class="mrow" style="min-height:56px"><span class="mt"><b>${gq(q, about)}</b><span class="sub">${about === S.me || done ? 'התשובה: ' + esc(o[ans]) : 'התשובה מוסתרת'}${done ? ' · ניחוש: ' + esc(o[gs]) : ''}</span></span>${done ? `<span class="mk ${gs === ans ? 'ok' : ''}">${gs === ans ? '✓' : '✗'}</span>` : ''}</div>`; }).join('')}</div>`;
 }
+// weekly challenge card (games screen and home)
+function challengeCard() { const wk = weekKey(), ch = challengeOf(wk), done = (ch && ch.done) || {}, st = streak(); return `<div class="card game"><div class="gh"><span class="gi">🏅</span><div><b>האתגר של השבוע</b><span class="sub">${esc(weekChallenge(wk))}</span></div></div>
+<div class="row" style="gap:6px"><span class="pill ${done[S.me] ? 'hot' : ''}">${done[S.me] ? '✓ ' : ''}${esc(S.members[S.me]?.name || 'אני')}</span><span class="pill ${pid() && done[pid()] ? 'hot' : ''}">${pid() && done[pid()] ? '✓ ' : ''}${esc(pName())}</span>${st ? `<span class="pill" style="background:var(--sun);color:#3a2800">🔥 ${st} ${st === 1 ? 'שבוע' : 'שבועות'} ברצף</span>` : ''}</div>
+${done[S.me] ? `<p class="hint" style="margin:0">${Object.keys(done).length >= 2 ? 'השלמתם את האתגר השבוע 🎉' : 'סימנת. ' + esc(pName()) + ' ' + P('יקבל', 'תקבל') + ' תזכורת.'}</p>` : `<button data-act="chdone">עשינו את זה ✔</button>`}</div>`; }
 V.games = () => {
   if (!isPremium()) return `<h2>משחקים</h2><p class="sub" style="margin:-10px 0 0">קצר, כיפי, ביחד.</p>
 ${[['⚖️', 'זה או זה', '5 שאלות מהירות. בסוף רואים כמה אתם דומים.'], ['🧠', 'מי מכיר את מי?', 'אחד עונה על עצמו, והשני מנחש.'], ['🏅', 'האתגר של השבוע', 'אתגר זוגי קטן כל שבוע, ורצף שבועות.']].map(([e, t, d]) => `<div class="card game locked"><div class="gh"><span class="gi">${e}</span><div><b>${t}</b><span class="sub">${d}</span></div></div></div>`).join('')}
 <button class="wide" data-act="tab" data-t="premium">💎 פותחים עם פרימיום</button>`;
   if (S.play) return playView();
+  if (S.ll) return llView();
   if (S.gview) { const g = games().find(x => x.id === S.gview); if (g) return resultView(g); S.gview = null; }
-  const all = games().filter(g => g.type !== 'challenge'), turn = all.filter(myTurn), wk = weekKey(), ch = challengeOf(wk), done = (ch && ch.done) || {}, st = streak();
+  const all = games().filter(g => g.type !== 'challenge' && g.type !== 'll'), turn = all.filter(myTurn), wk = weekKey(), ch = challengeOf(wk), done = (ch && ch.done) || {}, st = streak();
   const tots = all.filter(g => g.type === 'tot' && totDone(g)), avg = tots.length ? Math.round(tots.reduce((s, g) => s + totMatch(g), 0) / tots.length * 20) : null;
   const gs = all.filter(g => g.type === 'guess' && guessDone(g)), score = id => gs.filter(g => g.by !== id).reduce((s, g) => s + guessScore(g), 0);
   const waiting = all.filter(g => !myTurn(g) && !(g.type === 'tot' ? totDone(g) : guessDone(g)));
@@ -562,9 +615,7 @@ ${turn.map(g => `<button class="card turn" data-act="gameplay" data-id="${esc(g.
 ${avg != null ? `<div class="gstat"><span>${tots.length} סבבים</span><span>${avg}% התאמה בממוצע</span></div>` : ''}<button data-act="gamenew" data-t="tot">סבב חדש</button></div>
 <div class="card game"><div class="gh"><span class="gi">🧠</span><div><b>מי מכיר את מי?</b><span class="sub">${M('ענה', 'עני')} על 5 שאלות על עצמך, ו${esc(pName())} ${P('ינחש', 'תנחש')}.</span></div></div>
 ${gs.length ? `<div class="gstat"><span>ניחושים נכונים:</span><span>${M('אני', 'אני')} ${score(S.me)}</span><span>${esc(pName())} ${score(pid())}</span></div>` : ''}<button data-act="gamenew" data-t="guess">סבב חדש</button></div>
-<div class="card game"><div class="gh"><span class="gi">🏅</span><div><b>האתגר של השבוע</b><span class="sub">${esc(weekChallenge(wk))}</span></div></div>
-<div class="row" style="gap:6px"><span class="pill ${done[S.me] ? 'hot' : ''}">${done[S.me] ? '✓ ' : ''}${esc(S.members[S.me]?.name || 'אני')}</span><span class="pill ${pid() && done[pid()] ? 'hot' : ''}">${pid() && done[pid()] ? '✓ ' : ''}${esc(pName())}</span>${st ? `<span class="pill" style="background:var(--sun);color:#3a2800">🔥 ${st} ${st === 1 ? 'שבוע' : 'שבועות'} ברצף</span>` : ''}</div>
-${done[S.me] ? `<p class="hint" style="margin:0">${Object.keys(done).length >= 2 ? 'השלמתם את האתגר השבוע 🎉' : 'סימנת. ' + esc(pName()) + ' ' + P('יקבל', 'תקבל') + ' תזכורת.'}</p>` : `<button data-act="chdone">עשינו את זה ✔</button>`}</div>
+${challengeCard()}${llCard()}
 ${waiting.length ? `<h3 class="sec">מחכים ל${esc(pName())}</h3><div class="list">${waiting.map(g => `<button class="card plain" style="padding:14px 16px" data-act="gameopen" data-id="${esc(g.id)}">${g.type === 'tot' ? 'זה או זה' : 'מי מכיר את מי?'} · ⏳</button>`).join('')}</div>` : ''}
 ${recent.length ? `<h3 class="sec">סבבים אחרונים</h3><div class="card group">${recent.map(g => `<button class="mrow" data-act="gameopen" data-id="${esc(g.id)}"><span class="mt"><b>${g.type === 'tot' ? 'זה או זה' : 'מי מכיר את מי? · ' + (g.by === S.me ? esc(pName()) + ' ' + P('ניחש', 'ניחשה') : M('ניחשתי', 'ניחשתי'))}</b><span class="sub">${fmt(g.at)}</span></span><b>${g.type === 'tot' ? totMatch(g) : guessScore(g)}/5</b><span class="chev">‹</span></button>`).join('')}</div>` : ''}`;
 };
@@ -684,7 +735,7 @@ ${E2E ? `<button class="mrow" data-act="e2esheet"><span class="fi">${ico('lock',
 <a class="mrow" href="mailto:rakshelanu.app@gmail.com"><span class="fi">${ico('talk')}</span><span class="mt"><b>יצירת קשר</b><span class="sub">rakshelanu.app@gmail.com</span></span><span class="chev">‹</span></a>
 ${row('me', 'התנתקות', '', 'logout')}
 <div class="pad">${acctTools()}</div></div>
-<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.20<br>נבנה באהבה בישראל</p>`;
+<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.21<br>נבנה באהבה בישראל</p>`;
 };
 
 V.profile = () => {
@@ -1605,7 +1656,7 @@ async function enablePush() {
 }
 
 // ---- events ----
-function go(tab) { if (tab === 'together') { S.planView = null; S.planEdit = null; S.pf = null; } if (tab === 'games') { S.play = null; S.gview = null; } S.tab = tab; S.edit = null; history.replaceState(null, '', '#' + tab); render(); scrollTo(0, 0); if (tab === 'notes') markSeen(); }
+function go(tab) { if (tab === 'together') { S.planView = null; S.planEdit = null; S.pf = null; } if (tab === 'games') { S.play = null; S.gview = null; S.ll = null; } S.tab = tab; S.edit = null; history.replaceState(null, '', '#' + tab); render(); scrollTo(0, 0); if (tab === 'notes') markSeen(); }
 async function signOutLocal() { if (channel) { sb.removeChannel(channel); channel = null; }
   // this phone stops getting the account's notifications, and its lock is not left for the next person
   if (myEndpoint && S.me) try { await sb.from('push_subs').delete().eq('endpoint', myEndpoint).eq('user_id', S.me); } catch (_) { }
@@ -1626,6 +1677,9 @@ document.addEventListener('click', async e => {
   if (a !== 'arm' && a !== 'del') S.arm = null;
   if (a === 'tab') return go(b.dataset.t);
   if (a === 'welcome') { ls.set('rak-welcome', today()); S.stage = 'app'; render(); scrollTo(0, 0); return; }
+  if (a === 'llstart') { S.ll = { i: 0, sc: {} }; render(); scrollTo(0, 0); return; }
+  if (a === 'llpick') { const L = S.ll; if (!L) return; L.sc[b.dataset.v] = (L.sc[b.dataset.v] || 0) + 1; L.i++; if (L.i >= LLQ.length) { const mine = llOf(S.me), sc = { ...L.sc }; if (mine) await upd(mine.id, { sc }); else await add('game', { type: 'll', sc }); } render(); scrollTo(0, 0); return; }
+  if (a === 'llclose') { S.ll = null; render(); return; }
   if (a === 'gamenew') { const t = b.dataset.t; S.play = { type: t, mode: t === 'guess' ? 'answer' : null, qs: pick5(t === 'tot' ? TOT.length : GQ.length), answers: [], id: null }; render(); scrollTo(0, 0); return; }
   if (a === 'gameplay') { const g = games().find(x => x.id === id); if (!g) return; S.play = g.type === 'tot' ? { type: 'tot', qs: g.qs, answers: [], id } : { type: 'guess', mode: 'guess', about: g.by, qs: g.qs, answers: [], id }; render(); scrollTo(0, 0); return; }
   if (a === 'gameexit') { S.play = null; render(); return; }
