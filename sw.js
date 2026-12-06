@@ -1,6 +1,6 @@
 // Service worker: push notifications + offline shell
-const CACHE = 'rak-v43';
-const SHELL = ['./', './index.html', './app.js?v=3.19', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './privacy.html', './terms.html', './accessibility.html'];
+const CACHE = 'rak-v44';
+const SHELL = ['./', './index.html', './app.js?v=3.20', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './privacy.html', './terms.html', './accessibility.html', './vendor/supabase.js', './fonts/heebo-hebrew.woff2', './fonts/heebo-latin.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -1,4 +1,4 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { createClient } from './vendor/supabase.js';
 
 // ---- Settings: the Supabase project behind the app (public keys, safe to ship) ----
 const SUPABASE_URL = 'https://vobgvhyqabbzlrisrsmp.supabase.co';
@@ -51,15 +51,6 @@ const avatar = (id, name, cls = '') => {
 };
 const EMO = ['🐶', '🐱', '🦊', '🐻', '🐼', '🐨', '🦁', '🐯', '🐸', '🐵', '🦄', '🐧', '🐰', '🐹', '🐙', '🦋', '🌸', '🌻', '⭐', '🌙', '☀️', '🍀', '🎧', '🍕'];
 // shrink a picked photo to a small square JPEG before saving
-async function shrinkPhoto(file) {
-  let img;
-  try { img = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
-  catch (_) { img = await new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.onerror = rej; i.src = u; }); }
-  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, s = Math.min(w, h), c = document.createElement('canvas'); c.width = c.height = 320;
-  c.getContext('2d').drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 320, 320);
-  let q = .82, out = c.toDataURL('image/jpeg', q); while (out.length > 140000 && q > .4) { q -= .12; out = c.toDataURL('image/jpeg', q); }
-  return out;
-}
 
 // ---- logo options (the real app uses LOGO; the demo can switch) ----
 const HEART = 'M50 86C20 66 6 50 6 32 6 18 17 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 13 0 24 10 24 24 0 18-14 34-44 54z';
@@ -693,7 +684,7 @@ ${E2E ? `<button class="mrow" data-act="e2esheet"><span class="fi">${ico('lock',
 <a class="mrow" href="mailto:rakshelanu.app@gmail.com"><span class="fi">${ico('talk')}</span><span class="mt"><b>יצירת קשר</b><span class="sub">rakshelanu.app@gmail.com</span></span><span class="chev">‹</span></a>
 ${row('me', 'התנתקות', '', 'logout')}
 <div class="pad">${acctTools()}</div></div>
-<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.19<br>נבנה באהבה בישראל</p>`;
+<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.20<br>נבנה באהבה בישראל</p>`;
 };
 
 V.profile = () => {
@@ -1697,7 +1688,6 @@ document.addEventListener('click', async e => {
   if (a === 'edit') { S.edit = b.dataset.e || null; render(); const inp = document.querySelector('#setname,#setstart'); inp?.focus(); return; }
   if (a === 'mode') { MODE = b.dataset.k; ls.set('rak-mode', MODE); applyTheme(S.theme); render(); return; }
   if (a === 'theme') { S.theme = b.dataset.k; ls.set('rak-theme', S.theme); applyTheme(S.theme); render(); return; }
-  if (a === 'logo') { LOGO = b.dataset.k; ls.set('rak-logo', LOGO); render(); return; }
   if (a === 'arm') { S.arm = id; render(); return; }
   if (a === 'del') { S.arm = null; del(id); return; }
   if (a === 'delacct') {
@@ -1758,13 +1748,6 @@ document.addEventListener('click', async e => {
     if (v === 'pin') ls.del('rak-bio');
     toast({ pin: 'נכנסים עם קוד 🔒', bio: 'נכנסים עם ' + bioName() + ' 👆', both: bioName() + ', והקוד לגיבוי 🔒' }[v]); render(); return;
   }
-  if (a === 'bioset') {
-    if (bioSaved()) { ls.del('rak-bio'); toast(bioName() + ' כובה'); render(); return; }
-    if (!(await bioAvailable())) { toast(NATIVE && !window.Capacitor?.Plugins?.NativeBiometric ? 'צריך לעדכן את האפליקציה בשביל טביעת אצבע' : 'בטלפון הזה אין ' + bioName() + ' זמין'); return; }
-    try { ls.set('rak-bio', JSON.stringify(await bioCheck(true))); toast('מעכשיו נכנסים גם עם ' + bioName() + ' 👆'); } catch (_) { toast('לא הופעל. אפשר לנסות שוב'); }
-    render(); return;
-  }
-  if (a === 'pinset') { S.pinMode = pinSaved() ? 'off' : 'set1'; S.pinBuf = ''; S.pinMsg = ''; S.pinFirst = ''; render(); return; }
   if (a === 'avsheet') { S.sheet = 'avatar'; S.sheetMode = null; render(); return; }
   if (a === 'closesheet') { S.sheet = null; S.sheetMode = null; S.newCode = null; S.moodPick = null; render(); return; }
   if (a === 'moodsheet') { S.sheet = 'mood'; S.moodPick = null; render(); return; }
@@ -1788,10 +1771,9 @@ document.addEventListener('click', async e => {
   if (a === 'rmavatar') { const me = S.members[S.me], prefs = { ...(me.prefs || {}), av: null }; me.prefs = prefs; me.avatar = null; S.sheet = null; render(); await run(sb.from('members').update({ prefs, avatar: null }).eq('user_id', S.me), 'הוסר'); return; }
   if (a === 'clearnick') { const me = S.members[S.me], prefs = { ...(me.prefs || {}), nickFor: '' }; me.prefs = prefs; render(); await run(sb.from('members').update({ prefs }).eq('user_id', S.me), 'הכינוי הוסר'); return; }
   if (a === 'pickphoto') { S.sheet = null; render(); picking = true; setTimeout(() => { picking = false; }, 120000); photoIn.click(); return; }
-  if (a === 'rmphoto') { if (await run(sb.from('members').update({ avatar: null }).eq('user_id', S.me), 'התמונה הוסרה')) { S.members[S.me].avatar = null; render(); } return; }
-  if (a === 'avemo' || a === 'avcol' || a === 'avclear') {
+  if (a === 'avemo' || a === 'avcol') {
     const me = S.members[S.me], cur = me.prefs?.av || {};
-    const av = a === 'avclear' ? null : { e: a === 'avemo' ? b.dataset.v : (cur.e || EMO[0]), c: a === 'avcol' ? b.dataset.v : (cur.c || avColor(S.me)) };
+    const av = { e: a === 'avemo' ? b.dataset.v : (cur.e || EMO[0]), c: a === 'avcol' ? b.dataset.v : (cur.c || avColor(S.me)) };
     const prefs = { ...(me.prefs || {}), av }; me.prefs = prefs; const hadPhoto = !!me.avatar; me.avatar = null; render();
     await run(sb.from('members').update(hadPhoto ? { prefs, avatar: null } : { prefs }).eq('user_id', S.me)); return;
   }
