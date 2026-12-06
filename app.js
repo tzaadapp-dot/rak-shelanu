@@ -391,8 +391,8 @@ function moodSheet() {
 <button class="wide" data-act="moodsave" ${cur ? '' : 'disabled'}>לעדכן</button></div>`;
 }
 // bump when the privacy policy changes in a meaningful way: everyone sees a note once
-const POLICY_VER = '2026-12-01';
-const policyCard = () => (S.members[S.me]?.prefs || {}).pv === POLICY_VER ? '' : `<div class="card pchg"><b>עדכנו את מדיניות הפרטיות</b><p class="sub" style="margin:4px 0 10px">הוספנו פרטים על התמונות, על מה שמוצפן ועל מחיקת החשבון.</p><div class="row"><button class="mini" data-act="privacy">לקריאה</button><button class="mini" data-act="policyok">הבנתי</button></div></div>`;
+const POLICY_VER = '2026-12-06';
+const policyCard = () => (S.members[S.me]?.prefs || {}).pv === POLICY_VER ? '' : `<div class="card pchg"><b>עדכנו את מדיניות הפרטיות</b><p class="sub" style="margin:4px 0 10px">הוספנו מי מפעיל את האפליקציה, איך פונים אלינו וכמה זמן נשמר המידע.</p><div class="row"><button class="mini" data-act="privacy">לקריאה</button><button class="mini" data-act="policyok">הבנתי</button></div></div>`;
 V.home = () => {
   const start = S.couple.start_date, days = start ? dnum(today()) - dnum(start) : null;
   const hug = openHug();
@@ -693,7 +693,7 @@ ${E2E ? `<button class="mrow" data-act="e2esheet"><span class="fi">${ico('lock',
 <a class="mrow" href="mailto:rakshelanu.app@gmail.com"><span class="fi">${ico('talk')}</span><span class="mt"><b>יצירת קשר</b><span class="sub">rakshelanu.app@gmail.com</span></span><span class="chev">‹</span></a>
 ${row('me', 'התנתקות', '', 'logout')}
 <div class="pad">${acctTools()}</div></div>
-<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.16<br>נבנה באהבה בישראל</p>`;
+<p class="center sub" style="padding:8px 0 0">רק שלנו · גרסה 3.17<br>נבנה באהבה בישראל</p>`;
 };
 
 V.profile = () => {
